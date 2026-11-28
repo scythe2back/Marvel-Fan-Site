@@ -23,16 +23,85 @@
         return window.COLLECTIONS[name].items.map(function (item) {
             return {
                 key: name + ":" + item.id,
-                type: name === "movies" ? "Movie" : "Series",
+                // category drives the filter buttons; type is what the row shows.
+                category: name === "movies" ? "Movie" : "Series",
+                type: name === "movies" ? "Movie" : item.meta,
                 title: item.title,
                 date: item.date,
                 trailer: item.trailer,
+                // Movie thumbnails have a sharper, wider version for these rows.
+                image: item.image.replace("/hqdefault.jpg", "/maxresdefault.jpg"),
+                fallback: item.image,
                 released: item.date <= store.today
             };
         });
     }).sort(function (a, b) {
         return a.date.localeCompare(b.date) || a.title.localeCompare(b.title);
     });
+
+    // ---------- Row backgrounds ----------
+
+    // YouTube answers a missing still with an error or a tiny grey placeholder.
+    function useFallback(image, fallback) {
+        function check() {
+            if (image.naturalWidth > 120) {
+                return;
+            }
+            if (fallback && image.getAttribute("src") !== fallback) {
+                image.src = fallback;
+            } else {
+                image.hidden = true;
+            }
+        }
+        image.addEventListener("load", check);
+        image.addEventListener("error", check);
+    }
+
+    // The title's picture sits behind its row. On hover or keyboard focus, two
+    // stills from its trailer fade in over it. They load only when first needed.
+    function addBackground(entry) {
+        const picture = el("img", { alt: "", loading: "lazy" });
+        useFallback(picture, entry.fallback);
+        picture.src = entry.image;
+        const art = el("span", { className: "timeline-art" }, picture);
+        art.setAttribute("aria-hidden", "true");
+        entry.row.prepend(art);
+
+        let loaded = false;
+
+        function setActive(active) {
+            if (active && !loaded) {
+                loaded = true;
+                const base = "https://i.ytimg.com/vi/" + entry.trailer + "/";
+                ["1", "2"].forEach(function (number) {
+                    const still = el("img", { alt: "" });
+                    useFallback(still, base + "hq" + number + ".jpg");
+                    still.src = base + "maxres" + number + ".jpg";
+                    art.append(still);
+                });
+            }
+            entry.row.classList.toggle("is-active", active);
+        }
+
+        entry.row.addEventListener("pointerenter", function (event) {
+            if (event.pointerType === "mouse") {
+                setActive(true);
+            }
+        });
+        entry.row.addEventListener("pointerleave", function () {
+            setActive(false);
+        });
+        entry.row.addEventListener("focusin", function (event) {
+            if (event.target.matches(":focus-visible")) {
+                setActive(true);
+            }
+        });
+        entry.row.addEventListener("focusout", function (event) {
+            if (!entry.row.contains(event.relatedTarget)) {
+                setActive(false);
+            }
+        });
+    }
 
     // ---------- Controls ----------
 
@@ -43,7 +112,7 @@
     }
 
     let activeType = "";
-    const typeChips = [["Everything", ""], ["Movies", "Movie"], ["Series", "Series"]].map(function (pair) {
+    const typeChips = [["Everything", ""], ["Movies", "Movie"], ["Series & specials", "Series"]].map(function (pair) {
         const button = chip(pair[0], pair[1] === activeType);
         button.addEventListener("click", function () {
             activeType = pair[1];
@@ -108,6 +177,7 @@
             entry.toggle
         );
         entry.toggle.setAttribute("aria-describedby", "entry-" + index);
+        addBackground(entry);
 
         group.entries.push(entry);
         group.list.append(entry.row);
@@ -122,7 +192,7 @@
 
         entries.forEach(function (entry) {
             const watched = entry.released && store.done.has(entry.key);
-            const matches = !activeType || entry.type === activeType;
+            const matches = !activeType || entry.category === activeType;
 
             entry.toggle.textContent = !entry.released ? "Coming soon" : watched ? "✓ Watched" : "Mark watched";
             entry.toggle.setAttribute("aria-pressed", String(watched));
@@ -145,7 +215,7 @@
         });
 
         progress.update(entries.filter(function (entry) {
-            return entry.released && (!activeType || entry.type === activeType);
+            return entry.released && (!activeType || entry.category === activeType);
         }).map(function (entry) {
             return entry.key;
         }));

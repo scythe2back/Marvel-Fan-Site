@@ -1,5 +1,6 @@
-// To add a series, add one entry to the list.
+// To add a series or special, add one entry to the list.
 // Fields: id, title, date (premiere, YYYY-MM-DD), image (optional), trailer (YouTube video ID), description.
+// network (optional) defaults to Disney+. kind (optional) is "Special" or "Animated ...".
 // Without an image, the trailer's YouTube thumbnail is shown.
 
 (function () {
@@ -77,13 +78,106 @@
             id: "visionquest", title: "VisionQuest", date: "2026-10-13",
             trailer: "sXKnmgmbkoE",
             description: "The rebuilt white Vision sets out to make sense of his memories and who he is now."
+        },
+        {
+            id: "agents-of-shield", title: "Agents of S.H.I.E.L.D.", date: "2013-09-24",
+            network: "ABC", trailer: "T3T-evQZiQo",
+            description: "Agent Phil Coulson leads a small team that investigates strange and superhuman cases."
+        },
+        {
+            id: "agent-carter", title: "Agent Carter", date: "2015-01-06",
+            network: "ABC", trailer: "5XkkRVeyVnw",
+            description: "In 1946, Peggy Carter takes on secret missions for Howard Stark while working as a government agent."
+        },
+        {
+            id: "daredevil", title: "Daredevil", date: "2015-04-10",
+            network: "Netflix", trailer: "jAy6NJ_D5vU",
+            description: "Blind lawyer Matt Murdock fights crime in Hell's Kitchen by night as Wilson Fisk rises to power."
+        },
+        {
+            id: "jessica-jones", title: "Jessica Jones", date: "2015-11-20",
+            network: "Netflix", trailer: "nWHUjuJ8zxE",
+            description: "A private investigator with super strength confronts the man who once controlled her mind."
+        },
+        {
+            id: "luke-cage", title: "Luke Cage", date: "2016-09-30",
+            network: "Netflix", trailer: "ORa4hPhGrpo",
+            description: "A man with unbreakable skin is drawn into the fight to protect Harlem."
+        },
+        {
+            id: "iron-fist", title: "Iron Fist", date: "2017-03-17",
+            network: "Netflix", trailer: "f9OKL5no-S0",
+            description: "Danny Rand returns to New York after years away, trained in martial arts and the power of the Iron Fist."
+        },
+        {
+            id: "the-defenders", title: "The Defenders", date: "2017-08-18",
+            network: "Netflix", trailer: "jYvHxEEgrPA",
+            description: "Daredevil, Jessica Jones, Luke Cage and Iron Fist join forces against the Hand."
+        },
+        {
+            id: "inhumans", title: "Inhumans", date: "2017-09-29",
+            network: "ABC", trailer: "1sYF1SXcWqQ",
+            description: "The royal family of the Inhumans escapes a military coup and ends up in Hawaii."
+        },
+        {
+            id: "the-punisher", title: "The Punisher", date: "2017-11-17",
+            network: "Netflix", trailer: "s4QV6OZdmWY",
+            description: "Frank Castle uncovers a conspiracy tied to the murder of his family."
+        },
+        {
+            id: "runaways", title: "Runaways", date: "2017-11-21",
+            network: "Hulu", trailer: "jwgUGF_pqMk",
+            description: "Six teenagers discover their parents belong to a criminal group and unite against them."
+        },
+        {
+            id: "cloak-and-dagger", title: "Cloak & Dagger", date: "2018-06-07",
+            network: "Freeform", trailer: "uXjeo8ORDXo",
+            description: "Two teenagers in New Orleans with linked powers find they are stronger together."
+        },
+        {
+            id: "what-if", title: "What If...?", date: "2021-08-11",
+            network: "Disney+", kind: "Animated series", trailer: "x9D0uUKJ5KI",
+            description: "The Watcher explores how familiar events could have gone differently across the multiverse."
+        },
+        {
+            id: "i-am-groot", title: "I Am Groot", date: "2022-08-10",
+            network: "Disney+", kind: "Animated shorts", trailer: "D7eFpRf4tac",
+            description: "A series of shorts following Baby Groot's adventures."
+        },
+        {
+            id: "werewolf-by-night", title: "Werewolf by Night", date: "2022-10-07",
+            network: "Disney+", kind: "Special", trailer: "bLEFqhS5WmI",
+            description: "Monster hunters gather for a deadly competition on a dark night."
+        },
+        {
+            id: "holiday-special", title: "The Guardians of the Galaxy Holiday Special", date: "2022-11-25",
+            network: "Disney+", kind: "Special", trailer: "OYhFFQl4fLs",
+            description: "Mantis and Drax head to Earth to find Peter Quill the perfect holiday present."
+        },
+        {
+            id: "eyes-of-wakanda", title: "Eyes of Wakanda", date: "2025-08-01",
+            network: "Disney+", kind: "Animated series", trailer: "ODHh6oe4MlE",
+            description: "Wakandan warriors travel through history to recover dangerous vibranium artifacts."
+        },
+        {
+            id: "marvel-zombies", title: "Marvel Zombies", date: "2025-09-24",
+            network: "Disney+", kind: "Animated series", trailer: "twHYF506-9Y",
+            description: "A new generation of heroes fights to survive in a world overrun by zombies."
+        },
+        {
+            id: "one-last-kill", title: "The Punisher: One Last Kill", date: "2026-05-12",
+            network: "Disney+", kind: "Special", trailer: "oSeqs_xeqv4",
+            description: "Frank Castle searches for meaning beyond revenge until a new fight pulls him back in."
         }
     ];
 
-    // Every year that has a series gets its own filter button.
-    const years = Array.from(new Set(series.map(function (show) {
-        return show.date.slice(0, 4);
-    }))).sort();
+    // Which filter button a title belongs under.
+    function groupOf(show) {
+        if (show.kind) {
+            return show.kind === "Special" ? "Specials" : "Animated";
+        }
+        return show.network ? "Network & Netflix" : "Disney+";
+    }
 
     window.COLLECTIONS = window.COLLECTIONS || {};
     window.COLLECTIONS.series = {
@@ -96,15 +190,16 @@
             { value: "oldest", label: "Oldest first" },
             { value: "title", label: "Title A–Z" }
         ],
-        groups: years,
+        groups: ["Disney+", "Network & Netflix", "Animated", "Specials"],
         items: series.map(function (show) {
             const year = show.date.slice(0, 4);
             return Object.assign({}, show, {
                 image: show.image
                     ? posters + show.image
                     : "https://i.ytimg.com/vi/" + show.trailer + "/hqdefault.jpg",
-                subtitle: year + " · Disney+",
-                group: year
+                subtitle: year + " · " + (show.network || "Disney+"),
+                meta: show.kind || "Series",
+                group: groupOf(show)
             });
         })
     };
