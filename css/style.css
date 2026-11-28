@@ -27,7 +27,7 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background: #05050a url("../universe.jpg") center / cover fixed;
+    background: #05050a url("../assets/images/background/universe.jpg") center / cover fixed;
     color: var(--text);
     font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
     font-size: 18px;
