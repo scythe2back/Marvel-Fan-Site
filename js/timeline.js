@@ -1,10 +1,12 @@
-// Watch Order page: movies and series in one release-order list.
+// Watch Order page: movies and series in release order or story order,
+// filtered by saga and type.
 
 (function () {
     "use strict";
 
     const root = document.getElementById("timeline-root");
     const store = window.Store;
+    const ORDER_KEY = "marvel-watch-order";
 
     function el(tag, props, ...children) {
         const node = document.createElement(tag);
@@ -19,25 +21,53 @@
         });
     }
 
+    // Position of each title in story order; "~" marks an estimated position.
+    const story = new Map(window.STORY_ORDER.map(function (line, position) {
+        const estimated = line.endsWith("~");
+        return [estimated ? line.slice(0, -1) : line, { position: position, estimated: estimated }];
+    }));
+
     const entries = ["movies", "series"].flatMap(function (name) {
         return window.COLLECTIONS[name].items.map(function (item) {
+            const key = name + ":" + item.id;
+            const place = story.get(key);
             return {
-                key: name + ":" + item.id,
+                key: key,
                 // category drives the filter buttons; type is what the row shows.
                 category: name === "movies" ? "Movie" : "Series",
                 type: name === "movies" ? "Movie" : item.meta,
+                saga: item.saga || "",
                 title: item.title,
                 date: item.date,
                 trailer: item.trailer,
                 // Movie thumbnails have a sharper, wider version for these rows.
                 image: item.image.replace("/hqdefault.jpg", "/maxresdefault.jpg"),
                 fallback: item.image,
-                released: item.date <= store.today
+                released: item.date <= store.today,
+                storyPosition: place ? place.position : window.STORY_ORDER.length,
+                estimated: !place || place.estimated
             };
         });
-    }).sort(function (a, b) {
-        return a.date.localeCompare(b.date) || a.title.localeCompare(b.title);
     });
+
+    function byRelease(a, b) {
+        return a.date.localeCompare(b.date) || a.title.localeCompare(b.title);
+    }
+
+    const orders = {
+        release: {
+            label: "Release order",
+            note: "The order audiences first saw them. Best for a first watch, since later titles assume you know earlier ones.",
+            compare: byRelease
+        },
+        story: {
+            label: "Story order",
+            note: "Chronological order of events, following the Disney+ timeline. Titles marked “Estimated place” are not on that timeline.",
+            compare: function (a, b) {
+                return a.storyPosition - b.storyPosition || byRelease(a, b);
+            }
+        }
+    };
 
     // ---------- Row backgrounds ----------
 
@@ -111,17 +141,65 @@
         return button;
     }
 
-    let activeType = "";
-    const typeChips = [["Everything", ""], ["Movies", "Movie"], ["Series & specials", "Series"]].map(function (pair) {
-        const button = chip(pair[0], pair[1] === activeType);
-        button.addEventListener("click", function () {
-            activeType = pair[1];
-            typeChips.forEach(function (other) {
-                other.setAttribute("aria-pressed", String(other === button));
+    // A row of buttons where exactly one is selected.
+    function choices(label, options, selected, onChange) {
+        const buttons = options.map(function (option) {
+            const button = chip(option[0], option[1] === selected);
+            button.addEventListener("click", function () {
+                buttons.forEach(function (other) {
+                    other.setAttribute("aria-pressed", String(other === button));
+                });
+                onChange(option[1]);
             });
-            update();
+            return button;
         });
-        return button;
+        const row = el("div", { className: "toolbar" }, ...buttons);
+        row.setAttribute("role", "group");
+        row.setAttribute("aria-label", label);
+        return row;
+    }
+
+    let activeOrder = "release";
+    try {
+        if (localStorage.getItem(ORDER_KEY) === "story") {
+            activeOrder = "story";
+        }
+    } catch (error) {
+        // Storage can be blocked; release order is used.
+    }
+    let activeSaga = "";
+    let activeType = "";
+
+    const orderRow = choices("Order", [
+        [orders.release.label, "release"],
+        [orders.story.label, "story"]
+    ], activeOrder, function (value) {
+        activeOrder = value;
+        try {
+            localStorage.setItem(ORDER_KEY, value);
+        } catch (error) {
+            // The choice then lasts only until the page closes.
+        }
+        arrange();
+        update();
+    });
+
+    const sagaRow = choices("Saga", [
+        ["All sagas", ""],
+        ["Infinity Saga", "Infinity Saga"],
+        ["Multiverse Saga", "Multiverse Saga"]
+    ], activeSaga, function (value) {
+        activeSaga = value;
+        update();
+    });
+
+    const typeRow = choices("Type", [
+        ["Everything", ""],
+        ["Movies", "Movie"],
+        ["Series & specials", "Series"]
+    ], activeType, function (value) {
+        activeType = value;
+        update();
     });
 
     const hideWatched = chip("Hide watched", false);
@@ -130,29 +208,17 @@
         hideWatched.setAttribute("aria-pressed", String(pressed));
         update();
     });
+    typeRow.append(hideWatched);
 
+    const orderNote = el("p", { className: "order-note" });
     const progress = store.createProgress("Watched");
     const nextUp = el("p", { className: "next-up" });
     const emptyMessage = el("p", { className: "panel empty-message", hidden: true });
+    const timeline = el("div", {});
 
-    // ---------- Timeline, grouped by year ----------
-
-    const years = [];
+    // ---------- Rows ----------
 
     entries.forEach(function (entry, index) {
-        const year = entry.date.slice(0, 4);
-        let group = years[years.length - 1];
-        if (!group || group.year !== year) {
-            const list = el("ol", { className: "timeline" });
-            group = {
-                year: year,
-                list: list,
-                entries: [],
-                section: el("section", {}, el("h2", { textContent: year }), list)
-            };
-            years.push(group);
-        }
-
         entry.toggle = el("button", { type: "button", className: "done-toggle" });
         entry.toggle.disabled = !entry.released;
         entry.toggle.addEventListener("click", function () {
@@ -168,55 +234,96 @@
         });
         trailer.setAttribute("aria-label", entry.title + " trailer on YouTube");
 
+        entry.number = el("span", { className: "timeline-number" });
+        entry.estimate = el("span", { className: "badge", textContent: "Estimated place" });
+
+        const details = [entry.type, formatDate(entry.date), entry.saga].filter(Boolean).join(" · ");
         entry.row = el("li", { className: "timeline-item" },
-            el("span", { className: "timeline-number", textContent: index + 1 }),
+            entry.number,
             el("div", { className: "timeline-info" },
                 el("h3", { id: "entry-" + index, textContent: entry.title }),
-                el("p", { textContent: entry.type + " · " + formatDate(entry.date) }),
-                trailer),
+                el("p", { textContent: details }),
+                trailer,
+                entry.estimate),
             entry.toggle
         );
         entry.toggle.setAttribute("aria-describedby", "entry-" + index);
         addBackground(entry);
-
-        group.entries.push(entry);
-        group.list.append(entry.row);
     });
 
+    // ---------- Order and grouping ----------
+
+    let ordered = [];
+    let groups = [];
+
+    // Release order gets a heading per year; story order is one continuous list.
+    function arrange() {
+        ordered = entries.slice().sort(orders[activeOrder].compare);
+        groups = [];
+
+        ordered.forEach(function (entry, index) {
+            const heading = activeOrder === "release" ? entry.date.slice(0, 4) : "From the beginning";
+            let group = groups[groups.length - 1];
+            if (!group || group.heading !== heading) {
+                const list = el("ol", { className: "timeline" });
+                group = {
+                    heading: heading,
+                    list: list,
+                    entries: [],
+                    section: el("section", {}, el("h2", { textContent: heading }), list)
+                };
+                groups.push(group);
+            }
+            entry.number.textContent = index + 1;
+            entry.estimate.hidden = !(activeOrder === "story" && entry.estimated);
+            group.entries.push(entry);
+            group.list.append(entry.row);
+        });
+
+        timeline.replaceChildren(...groups.map(function (group) { return group.section; }));
+        orderNote.textContent = orders[activeOrder].note;
+    }
+
     // ---------- Refresh ----------
+
+    function matches(entry) {
+        return (!activeType || entry.category === activeType) &&
+            (!activeSaga || entry.saga === activeSaga);
+    }
 
     function update() {
         const hide = hideWatched.getAttribute("aria-pressed") === "true";
         let next = null;
         let shown = 0;
 
-        entries.forEach(function (entry) {
+        ordered.forEach(function (entry) {
             const watched = entry.released && store.done.has(entry.key);
-            const matches = !activeType || entry.category === activeType;
+            const match = matches(entry);
 
             entry.toggle.textContent = !entry.released ? "Coming soon" : watched ? "✓ Watched" : "Mark watched";
             entry.toggle.setAttribute("aria-pressed", String(watched));
             entry.row.classList.toggle("is-done", watched);
             entry.row.classList.remove("is-next");
-            entry.row.hidden = !matches || (hide && watched);
+            entry.row.hidden = !match || (hide && watched);
 
             if (!entry.row.hidden) {
                 shown += 1;
             }
-            if (!next && matches && entry.released && !watched) {
+            if (!next && match && entry.released && !watched) {
                 next = entry;
             }
         });
 
-        years.forEach(function (group) {
+        groups.forEach(function (group) {
             group.section.hidden = group.entries.every(function (entry) {
                 return entry.row.hidden;
             });
         });
 
-        progress.update(entries.filter(function (entry) {
-            return entry.released && (!activeType || entry.category === activeType);
-        }).map(function (entry) {
+        const counted = ordered.filter(function (entry) {
+            return entry.released && matches(entry);
+        });
+        progress.update(counted.map(function (entry) {
             return entry.key;
         }));
 
@@ -224,20 +331,20 @@
             next.row.classList.add("is-next");
             nextUp.textContent = "Next up: " + next.title;
         } else {
-            nextUp.textContent = "You're all caught up.";
+            nextUp.textContent = counted.length ? "You're all caught up." : "";
         }
 
         emptyMessage.hidden = shown > 0;
-        emptyMessage.textContent = "Everything here is marked as watched.";
+        emptyMessage.textContent = counted.length
+            ? "Everything here is marked as watched."
+            : "Nothing matches these filters.";
     }
 
     root.replaceChildren(
-        el("div", { className: "toolbar" }, ...typeChips, hideWatched),
-        progress.element,
-        nextUp,
-        emptyMessage,
-        ...years.map(function (group) { return group.section; })
+        orderRow, orderNote, sagaRow, typeRow,
+        progress.element, nextUp, emptyMessage, timeline
     );
+    arrange();
     update();
 
     // Stay current after changes in another tab or after using "back".

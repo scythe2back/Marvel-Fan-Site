@@ -97,16 +97,20 @@
             { value: "oldest", label: "Oldest first" },
             { value: "title", label: "Title A–Z" }
         ],
-        groups: ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "Phase 5", "Phase 6"],
+        groups: ["Infinity Saga", "Multiverse Saga", "Phase 1", "Phase 2", "Phase 3", "Phase 4", "Phase 5", "Phase 6"],
         items: movies.map(function (movie) {
             const released = new Date(movie.date + "T00:00:00").toLocaleDateString("en-US", {
                 year: "numeric", month: "short", day: "numeric"
             });
+            // Phases 1-3 form the Infinity Saga; Phase 4 onward, the Multiverse Saga.
+            const saga = movie.phase <= 3 ? "Infinity Saga" : "Multiverse Saga";
+            const phase = "Phase " + movie.phase;
             return Object.assign({}, movie, {
                 image: "https://i.ytimg.com/vi/" + movie.trailer + "/hqdefault.jpg",
                 subtitle: released,
-                group: "Phase " + movie.phase,
-                meta: "Phase " + movie.phase
+                saga: saga,
+                tags: [saga, phase], // Filter buttons that include this movie.
+                meta: saga + " · " + phase
             });
         })
     };

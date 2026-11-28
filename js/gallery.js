@@ -221,7 +221,7 @@
 
         visible = sorted.filter(function (item) {
             return item.searchText.includes(query) &&
-                (!activeGroup || item.group === activeGroup) &&
+                (!activeGroup || (item.tags || [item.group]).includes(activeGroup)) &&
                 (!favoritesOnly || store.favorites.has(itemKey(item))) &&
                 !(hideDone && hideDone.getAttribute("aria-pressed") === "true" && isDone(item));
         });

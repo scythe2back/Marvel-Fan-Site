@@ -765,6 +765,20 @@ main {
     margin: 0 auto;
 }
 
+.order-note {
+    max-width: 62ch;
+    margin: 0 auto 18px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    text-align: center;
+}
+
+.timeline-info .badge {
+    display: inline-block;
+    margin: 0 0 0 10px;
+    text-shadow: none;
+}
+
 .next-up {
     margin: 0 0 24px;
     color: var(--gold);

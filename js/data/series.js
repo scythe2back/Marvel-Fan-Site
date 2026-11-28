@@ -199,7 +199,10 @@
                     : "https://i.ytimg.com/vi/" + show.trailer + "/hqdefault.jpg",
                 subtitle: year + " · " + (show.network || "Disney+"),
                 meta: show.kind || "Series",
-                group: groupOf(show)
+                group: groupOf(show),
+                // Marvel Studios' Disney+ titles belong to the Multiverse Saga.
+                // The older network and Netflix shows are in neither saga.
+                saga: !show.network || show.network === "Disney+" ? "Multiverse Saga" : ""
             });
         })
     };

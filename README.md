@@ -13,7 +13,7 @@ A fan-made guide to Marvel comics, series, movies and characters, built with pla
 - Details pop-up with previous and next navigation
 - Trailers for series and movies
 - Favorites and a read/watched tracker with progress bars, saved in the visitor's browser
-- Watch order timeline combining movies and series
+- Watch order timeline in release or story order, filtered by saga
 - Custom 404 page
 - Compressed WebP images and a video poster
 - Keyboard-friendly controls and reduced-motion support
@@ -42,7 +42,7 @@ js/main.js          menu, scroll effects, footer
 js/store.js         saved favorites and progress
 js/gallery.js       cards, search, filters, favorites, pop-up
 js/timeline.js      watch order page
-js/data/            one data file per list
+js/data/            one data file per list, plus the story order
 assets/             images and video
 ```
 
