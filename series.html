@@ -4,103 +4,57 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Series | Marvel Universe</title>
+    <meta name="description" content="Marvel Studios series on Disney+, with trailers.">
+    <meta name="theme-color" content="#ed1d24">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Series | Marvel Universe">
+    <meta property="og:description" content="Marvel Studios series on Disney+, with trailers.">
+    <meta property="og:url" content="https://scythe2back.github.io/Marvel-Fan-Site/series.html">
+    <meta property="og:image" content="https://scythe2back.github.io/Marvel-Fan-Site/assets/images/brand/social-card.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="assets/images/brand/favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;600;700&amp;display=swap">
     <link rel="stylesheet" href="css/style.css">
     <script>document.documentElement.classList.add("js");</script>
     <script src="js/main.js" defer></script>
-    <script src="js/series.js" defer></script>
+    <script src="js/data/series.js" defer></script>
+    <script src="js/gallery.js" defer></script>
 </head>
 <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+
     <header class="site-header">
-        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">&#9776; Menu</button>
-        <nav class="site-nav" id="site-nav" aria-label="Main">
-            <a href="comics.html">Comics</a>
-            <a href="series.html" aria-current="page">Series</a>
-            <a href="movies.html">Movies</a>
-        </nav>
-        <a href="index.html" class="logo">
-            <img src="assets/images/brand/marvel-logo.png" width="199" height="80" alt="Marvel Universe home">
-        </a>
+        <div class="header-inner">
+            <a href="index.html" class="logo">
+                <img src="assets/images/brand/marvel-logo.webp" width="100" height="40" alt="Marvel Universe home">
+            </a>
+            <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">&#9776; Menu</button>
+            <nav class="site-nav" id="site-nav" aria-label="Main">
+                <a href="index.html">Home</a>
+                <a href="comics.html">Comics</a>
+                <a href="series.html" aria-current="page">Series</a>
+                <a href="movies.html">Movies</a>
+                <a href="characters.html">Characters</a>
+            </nav>
+        </div>
     </header>
 
-    <main>
-        <h1>Marvel Series</h1>
-
-        <div class="toolbar">
-            <input type="search" id="series-search" placeholder="Search series or characters" aria-label="Search series">
+    <main id="content">
+        <div class="page-heading">
+            <h1>Marvel Series</h1>
+            <p>Select a show to watch its trailer.</p>
         </div>
 
-        <p class="empty-message" id="series-empty" role="status" hidden>No series match your search.</p>
-
-        <ul class="series-list">
-            <li>
-                <article class="panel series-card" data-reveal>
-                    <img src="assets/images/series/wandavision.jpg" alt="Promotional image for WandaVision" loading="lazy">
-                    <div>
-                        <h2>1. WandaVision</h2>
-                        <p>WandaVision follows Wanda and Vision living an idyllic suburban life after the events of Avengers: Endgame. Their picture-perfect life, which eerily resembles decades of TV sitcoms, is soon disrupted when they realize that not all is what it seems.</p>
-                    </div>
-                </article>
-            </li>
-            <li>
-                <article class="panel series-card" data-reveal>
-                    <img src="assets/images/series/falcon-and-winter-soldier.jpg" alt="Promotional image for The Falcon and the Winter Soldier" loading="lazy">
-                    <div>
-                        <h2>2. The Falcon and the Winter Soldier</h2>
-                        <p>Following the events of Avengers: Endgame, Sam Wilson/Falcon and Bucky Barnes/Winter Soldier team up in a global adventure that tests their abilities, and their patience.</p>
-                    </div>
-                </article>
-            </li>
-            <li>
-                <article class="panel series-card" data-reveal>
-                    <img src="assets/images/series/loki.jpg" alt="Promotional image for Loki" loading="lazy">
-                    <div>
-                        <h2>3. Loki</h2>
-                        <p>Loki follows the mischievous villain after he escapes the clutches of the Avengers and is caught by the Time Variance Authority, which sends him on a mission to catch a different antagonist who has been troubling the timelines.</p>
-                    </div>
-                </article>
-            </li>
-            <li>
-                <article class="panel series-card" data-reveal>
-                    <img src="assets/images/series/hawkeye.jpg" alt="Promotional image for Hawkeye" loading="lazy">
-                    <div>
-                        <h2>4. Hawkeye</h2>
-                        <p>Former Avenger Clint Barton has a seemingly simple mission: get back to his family for Christmas. Possible? Maybe with the help of Kate Bishop, a 22-year-old archer with dreams of becoming a Super Hero. The two are forced to work together when a presence from Barton&#x27;s past threatens to derail far more than the festive spirit.</p>
-                    </div>
-                </article>
-            </li>
-            <li>
-                <article class="panel series-card" data-reveal>
-                    <img src="assets/images/series/ms-marvel.jpg" alt="Promotional image for Ms. Marvel" loading="lazy">
-                    <div>
-                        <h2>5. Ms. Marvel</h2>
-                        <p>Marvel Studios&#x27; Ms. Marvel is an original series that introduces Kamala Khan, a Muslim American teenager growing up in Jersey City. An avid gamer and a voracious fan-fiction scribe, Kamala is a Super Hero mega fan with an oversized imagination, particularly when it comes to Captain Marvel. Yet Kamala feels like she doesn&#x27;t fit in at school and sometimes even at home, that is, until she gets super powers like the heroes she&#x27;s always looked up to. Life gets better with super powers, right?</p>
-                    </div>
-                </article>
-            </li>
-            <li>
-                <article class="panel series-card" data-reveal>
-                    <img src="assets/images/series/moon-knight.jpg" alt="Promotional image for Moon Knight" loading="lazy">
-                    <div>
-                        <h2>6. Moon Knight</h2>
-                        <p>The series follows Steven Grant, a mild-mannered gift-shop employee who becomes plagued with blackouts and memories of another life. Steven discovers he has dissociative identity disorder and shares a body with mercenary Marc Spector. As their enemies converge upon them, they must navigate their complex identities while thrust into a deadly mystery among the powerful gods of Egypt.</p>
-                    </div>
-                </article>
-            </li>
-            <li>
-                <article class="panel series-card" data-reveal>
-                    <img src="assets/images/series/she-hulk.jpg" alt="Promotional image for She-Hulk: Attorney at Law" loading="lazy">
-                    <div>
-                        <h2>7. She-Hulk: Attorney at Law</h2>
-                        <p>She-Hulk: Attorney at Law follows Jennifer Walters as she navigates the complicated life of a single, 30-something attorney who also happens to be a green 6-foot-7-inch superpowered hulk.</p>
-                    </div>
-                </article>
-            </li>
-        </ul>
+        <div id="gallery-root">
+            <noscript><p class="panel">Please turn on JavaScript to see this list.</p></noscript>
+        </div>
     </main>
 
     <footer class="site-footer">
-        Fan-made site, not affiliated with Marvel. &copy; <span id="year"></span>
+        <p>Fan-made site, not affiliated with or endorsed by Marvel. All trademarks and artwork belong to their owners.</p>
+        <p><a href="credits.html">Credits and sources</a> &middot; &copy; <span id="year"></span></p>
     </footer>
 </body>
 </html>

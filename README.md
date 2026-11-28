@@ -1,0 +1,50 @@
+# Marvel Universe Fan Site
+
+A fan-made guide to Marvel comics, series, movies and characters, built with plain HTML, CSS and JavaScript. No frameworks and no build step.
+
+**Live site:** https://scythe2back.github.io/Marvel-Fan-Site/ (available once GitHub Pages is enabled)
+
+![Home page](docs/screenshot.jpg)
+
+## Features
+
+- Responsive layout with a mobile menu
+- Search, sorting and filters on the Comics, Series, Movies and Characters pages
+- Details pop-up with previous and next navigation
+- Trailers for series and movies
+- Favorites saved in the visitor's browser
+- Compressed WebP images and a video poster
+- Keyboard-friendly controls and reduced-motion support
+
+## Run it locally
+
+```bash
+python -m http.server 8000
+```
+
+Then open http://localhost:8000. Opening the files directly also works, except that YouTube trailers will not play (error 153).
+
+## Publish with GitHub Pages
+
+1. Push to the `main` branch.
+2. On GitHub, open **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
+
+## Project structure
+
+```
+index.html, comics.html, series.html, movies.html, characters.html, credits.html
+css/style.css
+js/main.js          menu, scroll effects, footer
+js/gallery.js       cards, search, filters, favorites, pop-up
+js/data/            one data file per list
+assets/             images and video
+```
+
+## Add content
+
+Add one entry to the matching file in `js/data/`. The comments at the top of each file list the fields.
+
+## Credits
+
+This is a non-commercial fan project, not affiliated with or endorsed by Marvel. See [credits.html](credits.html) for sources.
