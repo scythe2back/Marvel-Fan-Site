@@ -1,0 +1,477 @@
+/* Marvel Universe fan site - shared styles */
+
+:root {
+    --red: #ed1d24;
+    --red-dark: #a80f15;
+    --text: #ffffff;
+    --muted: #c9c9d4;
+    --panel: rgba(10, 10, 18, 0.82);
+    --border: rgba(237, 29, 36, 0.55);
+    --radius: 10px;
+    --header-height: 80px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-height);
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #05050a url("../universe.jpg") center / cover fixed;
+    color: var(--text);
+    font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+img,
+video,
+iframe {
+    max-width: 100%;
+}
+
+img {
+    display: block;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+a {
+    color: #ff7a7f;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+    outline: 3px solid #ffd23f;
+    outline-offset: 2px;
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--header-height);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 32px;
+    background: var(--red);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.site-nav {
+    display: flex;
+    gap: 28px;
+}
+
+.site-nav a {
+    color: var(--text);
+    font-size: 1.3rem;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+    transition: border-color 0.2s;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+    border-bottom-color: var(--text);
+}
+
+.logo {
+    grid-column: 2;
+}
+
+.logo img {
+    height: var(--header-height);
+    width: auto;
+}
+
+.nav-toggle {
+    display: none;
+    justify-self: start;
+    padding: 6px 12px;
+    background: transparent;
+    border: 2px solid var(--text);
+    border-radius: 6px;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+/* ---------- Layout ---------- */
+
+main {
+    flex: 1;
+    width: min(1100px, 100% - 32px);
+    margin: 0 auto;
+    padding: 32px 0 48px;
+}
+
+h1 {
+    margin: 0 0 24px;
+    text-align: center;
+    font-size: clamp(1.7rem, 5vw, 2.6rem);
+    letter-spacing: 1px;
+}
+
+h2 {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--red);
+    font-size: 1.5rem;
+}
+
+.panel {
+    margin-bottom: 28px;
+    padding: 24px 28px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.panel > :first-child {
+    margin-top: 0;
+}
+
+.panel > :last-child {
+    margin-bottom: 0;
+}
+
+.media {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--radius);
+    background: #000;
+}
+
+.map {
+    display: block;
+    width: 100%;
+    height: 450px;
+    border: 0;
+    border-radius: var(--radius);
+}
+
+.references {
+    padding-left: 20px;
+    overflow-wrap: anywhere;
+}
+
+.site-footer {
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.8);
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+/* ---------- Buttons and form controls ---------- */
+
+.button {
+    display: inline-block;
+    padding: 8px 18px;
+    background: var(--red);
+    border: 0;
+    border-radius: 6px;
+    color: var(--text);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: var(--red-dark);
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.toolbar input,
+.toolbar select {
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font: inherit;
+}
+
+.toolbar input {
+    width: min(360px, 100%);
+}
+
+.toolbar option {
+    background: #12121c;
+}
+
+.empty-message {
+    text-align: center;
+}
+
+/* ---------- Founders ---------- */
+
+.founders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin: 20px 0 0;
+}
+
+.founders figure {
+    margin: 0;
+    text-align: center;
+}
+
+.founders img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top;
+    border-radius: var(--radius);
+}
+
+/* ---------- Comics ---------- */
+
+.comic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.comic-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    padding: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.comic-card:hover,
+.comic-card:focus-visible {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 24px rgba(237, 29, 36, 0.45);
+}
+
+.comic-card img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.comic-title {
+    margin-top: 10px;
+    line-height: 1.3;
+}
+
+.comic-year {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.comic-dialog {
+    width: min(720px, 100% - 32px);
+    max-height: calc(100vh - 32px);
+    padding: 24px;
+    background: #12121c;
+    border: 2px solid var(--red);
+    border-radius: var(--radius);
+    color: var(--text);
+}
+
+.comic-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.dialog-body {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+}
+
+.dialog-body img {
+    width: 100%;
+    border-radius: 6px;
+}
+
+.dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+/* ---------- Series ---------- */
+
+.series-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.series-card {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.series-card img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.series-card p {
+    margin: 0;
+}
+
+/* ---------- Movies ---------- */
+
+.movie-video {
+    margin-bottom: 28px;
+}
+
+.movie-video p {
+    margin: 12px 0 0;
+    padding: 8px;
+    background: var(--panel);
+    border-radius: var(--radius);
+    text-align: center;
+}
+
+/* ---------- Scroll effects ---------- */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.5s, transform 0.5s;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.back-to-top {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 5;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 700px) {
+    .site-header {
+        padding: 0 16px;
+    }
+
+    .nav-toggle {
+        display: block;
+    }
+
+    .logo {
+        grid-column: 3;
+        justify-self: end;
+    }
+
+    .logo img {
+        height: 56px;
+    }
+
+    /* Without JavaScript the links stay visible; the .js class enables the menu. */
+    .site-nav {
+        gap: 14px;
+    }
+
+    .site-nav a {
+        font-size: 1rem;
+    }
+
+    .js .site-nav {
+        display: none;
+        position: absolute;
+        top: var(--header-height);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        padding: 16px;
+        background: var(--red-dark);
+    }
+
+    .js .site-nav.is-open {
+        display: flex;
+    }
+
+    html:not(.js) .nav-toggle {
+        display: none;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .series-card,
+    .dialog-body {
+        grid-template-columns: 1fr;
+    }
+
+    .dialog-body img {
+        max-width: 220px;
+        margin: 0 auto;
+    }
+
+    .map {
+        height: 320px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+}
