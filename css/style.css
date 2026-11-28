@@ -594,6 +594,159 @@ main {
     border-color: var(--gold);
 }
 
+.done-toggle {
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 0;
+    border-top: 1px solid var(--line);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.done-toggle:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.done-toggle[aria-pressed="true"] {
+    background: #16683a;
+    color: #fff;
+}
+
+.done-toggle:disabled {
+    color: var(--muted);
+    cursor: default;
+}
+
+.card .done-toggle:focus-visible {
+    outline-offset: -4px;
+}
+
+/* ---------- Progress ---------- */
+
+.progress {
+    max-width: 520px;
+    margin: 0 auto 14px;
+    text-align: center;
+}
+
+.progress p {
+    margin: 0 0 6px;
+    font-weight: 600;
+}
+
+.progress progress {
+    display: block;
+    width: 100%;
+    height: 10px;
+    overflow: hidden;
+    appearance: none;
+    background: var(--surface-solid);
+    border: 0;
+    border-radius: 999px;
+}
+
+.progress progress::-webkit-progress-bar {
+    background: var(--surface-solid);
+}
+
+.progress progress::-webkit-progress-value {
+    background: #2fbf6b;
+    border-radius: 999px;
+}
+
+.progress progress::-moz-progress-bar {
+    background: #2fbf6b;
+}
+
+/* ---------- Watch order ---------- */
+
+#timeline-root {
+    max-width: 780px;
+    margin: 0 auto;
+}
+
+.next-up {
+    margin: 0 0 24px;
+    color: var(--gold);
+    text-align: center;
+}
+
+#timeline-root h2 {
+    margin: 28px 0 12px;
+}
+
+.timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.timeline-item {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.timeline-item.is-next {
+    border-color: var(--gold);
+}
+
+.timeline-item.is-done .timeline-number {
+    background: #16683a;
+}
+
+.timeline-number {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--red);
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+}
+
+.timeline-info p {
+    margin: 2px 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.timeline-info a {
+    font-size: 0.9rem;
+}
+
+.timeline-item .done-toggle {
+    min-width: 142px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+
+/* ---------- Not found ---------- */
+
+.not-found {
+    max-width: 620px;
+    margin: 40px auto;
+    text-align: center;
+}
+
+.not-found .code {
+    margin: 0;
+    color: var(--red);
+    font-family: var(--font-display);
+    font-size: clamp(6rem, 25vw, 10rem);
+    line-height: 1;
+}
+
 .empty-message {
     padding: 32px;
     text-align: center;
@@ -685,7 +838,7 @@ main {
 
 /* ---------- Small screens ---------- */
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
     /* Without JavaScript the links simply wrap under the logo. */
     html:not(.js) .site-header {
         position: static;
@@ -720,7 +873,9 @@ main {
     .js .site-nav.is-open {
         display: flex;
     }
+}
 
+@media (max-width: 760px) {
     .panel {
         padding: 20px 18px;
     }
@@ -763,6 +918,23 @@ main {
 
     .details-body {
         grid-template-columns: 1fr;
+    }
+
+    .timeline-item {
+        grid-template-columns: 36px 1fr;
+        gap: 10px 12px;
+        padding: 12px;
+    }
+
+    .timeline-number {
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+    }
+
+    .timeline-item .done-toggle {
+        grid-column: 2;
+        justify-self: start;
     }
 
     .details-media img,

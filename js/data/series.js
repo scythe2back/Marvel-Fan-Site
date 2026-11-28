@@ -85,8 +85,10 @@
         return show.date.slice(0, 4);
     }))).sort();
 
-    window.COLLECTION = {
+    window.COLLECTIONS = window.COLLECTIONS || {};
+    window.COLLECTIONS.series = {
         name: "series",
+        doneLabel: "Watched",
         layout: "wide",
         searchHint: "Search series or characters",
         sorts: [

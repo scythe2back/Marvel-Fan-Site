@@ -40,8 +40,10 @@
             description: "The Avengers and heroes from across the multiverse come together against Doctor Doom." }
     ];
 
-    window.COLLECTION = {
+    window.COLLECTIONS = window.COLLECTIONS || {};
+    window.COLLECTIONS.movies = {
         name: "movies",
+        doneLabel: "Watched",
         layout: "wide",
         searchHint: "Search movies or characters",
         sorts: [

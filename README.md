@@ -12,7 +12,9 @@ A fan-made guide to Marvel comics, series, movies and characters, built with pla
 - Search, sorting and filters on the Comics, Series, Movies and Characters pages
 - Details pop-up with previous and next navigation
 - Trailers for series and movies
-- Favorites saved in the visitor's browser
+- Favorites and a read/watched tracker with progress bars, saved in the visitor's browser
+- Watch order timeline combining movies and series
+- Custom 404 page
 - Compressed WebP images and a video poster
 - Keyboard-friendly controls and reduced-motion support
 
@@ -33,10 +35,13 @@ Then open http://localhost:8000. Opening the files directly also works, except t
 ## Project structure
 
 ```
-index.html, comics.html, series.html, movies.html, characters.html, credits.html
+index.html, comics.html, series.html, movies.html, characters.html, watch-order.html,
+credits.html, 404.html
 css/style.css
 js/main.js          menu, scroll effects, footer
+js/store.js         saved favorites and progress
 js/gallery.js       cards, search, filters, favorites, pop-up
+js/timeline.js      watch order page
 js/data/            one data file per list
 assets/             images and video
 ```

@@ -47,7 +47,8 @@
         ["Black Cat", "Antihero", "Thief", "Felicia Hardy, a cat burglar with a complicated bond with Spider-Man."]
     ];
 
-    window.COLLECTION = {
+    window.COLLECTIONS = window.COLLECTIONS || {};
+    window.COLLECTIONS.characters = {
         name: "characters",
         layout: "avatar",
         searchHint: "Search characters or teams",

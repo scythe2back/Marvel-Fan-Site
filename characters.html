@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="css/style.css">
     <script>document.documentElement.classList.add("js");</script>
     <script src="js/main.js" defer></script>
+    <script src="js/store.js" defer></script>
     <script src="js/data/characters.js" defer></script>
     <script src="js/gallery.js" defer></script>
 </head>
@@ -37,6 +38,7 @@
                 <a href="series.html">Series</a>
                 <a href="movies.html">Movies</a>
                 <a href="characters.html" aria-current="page">Characters</a>
+                <a href="watch-order.html">Watch Order</a>
             </nav>
         </div>
     </header>
@@ -47,7 +49,7 @@
             <p>Heroes, villains and everyone in between.</p>
         </div>
 
-        <div id="gallery-root">
+        <div id="gallery-root" data-collection="characters">
             <noscript><p class="panel">Please turn on JavaScript to see this list.</p></noscript>
         </div>
     </main>

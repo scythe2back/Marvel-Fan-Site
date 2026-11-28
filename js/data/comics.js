@@ -78,8 +78,10 @@
         }
     ];
 
-    window.COLLECTION = {
+    window.COLLECTIONS = window.COLLECTIONS || {};
+    window.COLLECTIONS.comics = {
         name: "comics",
+        doneLabel: "Read",
         layout: "poster",
         searchHint: "Search by title, year or creator",
         sorts: [

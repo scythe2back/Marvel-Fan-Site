@@ -1,14 +1,14 @@
 // Builds the Comics, Series, Movies and Characters pages from the data file
-// loaded before this script: cards, search, filters, sorting, favorites and
-// the details pop-up.
+// loaded before this script: cards, search, filters, sorting, favorites,
+// read/watched tracking and the details pop-up.
 
 (function () {
     "use strict";
 
-    const collection = window.COLLECTION;
     const root = document.getElementById("gallery-root");
-    const STORAGE_KEY = "marvel-favorites";
-    const today = new Date().toISOString().slice(0, 10);
+    const collection = window.COLLECTIONS[root.dataset.collection];
+    const store = window.Store;
+    const doneLabel = collection.doneLabel; // Not set for characters.
 
     // Small helper to create an element with properties and children.
     function el(tag, props, ...children) {
@@ -18,52 +18,57 @@
         return node;
     }
 
-    // ---------- Favorites (saved in this browser) ----------
+    // ---------- Favorites and progress (saved in this browser) ----------
 
-    function loadFavorites() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-            return new Set(Array.isArray(saved) ? saved : []);
-        } catch (error) {
-            return new Set();
-        }
-    }
-
-    const favorites = loadFavorites();
-
-    function favoriteKey(item) {
+    function itemKey(item) {
         return collection.name + ":" + item.id;
     }
 
-    function toggleFavorite(item) {
-        const key = favoriteKey(item);
+    function isReleased(item) {
+        return !(item.date > store.today);
+    }
 
-        // Re-read first so changes made in another tab are not overwritten.
-        loadFavorites().forEach(function (saved) {
-            favorites.add(saved);
-        });
+    function isDone(item) {
+        return Boolean(doneLabel) && isReleased(item) && store.done.has(itemKey(item));
+    }
 
-        if (favorites.has(key)) {
-            favorites.delete(key);
-        } else {
-            favorites.add(key);
-        }
-
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(favorites)));
-        } catch (error) {
-            // Storage can be blocked; favorites then last until the page closes.
-        }
-
-        paintStar(item.star, item);
-        if (dialog.open && current === item) {
-            paintDialogFavorite();
+    // Updates every control after something is saved.
+    function refresh() {
+        collection.items.forEach(paintCard);
+        if (dialog.open) {
+            paintDialogButtons();
         }
         update();
     }
 
+    function toggleFavorite(item) {
+        store.favorites.toggle(itemKey(item));
+        refresh();
+    }
+
+    function toggleDone(item) {
+        store.done.toggle(itemKey(item));
+        refresh();
+    }
+
+    function paintCard(item) {
+        paintStar(item.star, item);
+        if (item.doneButton) {
+            paintDone(item.doneButton, item);
+            item.card.classList.toggle("is-done", isDone(item));
+        }
+    }
+
+    function paintDone(button, item) {
+        const done = isDone(item);
+        button.disabled = !isReleased(item);
+        button.textContent = !isReleased(item) ? "Coming soon"
+            : done ? "✓ " + doneLabel : "Mark " + doneLabel.toLowerCase();
+        button.setAttribute("aria-pressed", String(done));
+    }
+
     function paintStar(button, item) {
-        const saved = favorites.has(favoriteKey(item));
+        const saved = store.favorites.has(itemKey(item));
         button.textContent = saved ? "★" : "☆";
         button.setAttribute("aria-pressed", String(saved));
         button.setAttribute("aria-label", "Favorite " + item.title);
@@ -145,6 +150,17 @@
         update();
     });
 
+    let hideDone = null;
+    const progress = doneLabel ? store.createProgress(doneLabel) : null;
+    if (doneLabel) {
+        hideDone = chip("Hide " + doneLabel.toLowerCase(), false);
+        hideDone.addEventListener("click", function () {
+            const pressed = hideDone.getAttribute("aria-pressed") !== "true";
+            hideDone.setAttribute("aria-pressed", String(pressed));
+            update();
+        });
+    }
+
     const count = el("p", { className: "result-count" });
     count.setAttribute("role", "status");
     const emptyMessage = el("p", { className: "panel empty-message", hidden: true });
@@ -163,7 +179,7 @@
             el("span", { className: "card-body" },
                 el("span", { className: "card-title", textContent: item.title }),
                 el("span", { className: "card-subtitle", textContent: item.subtitle }),
-                item.date > today && el("span", { className: "badge", textContent: "Coming soon" })
+                !isReleased(item) && el("span", { className: "badge", textContent: "Coming soon" })
             )
         );
         open.addEventListener("click", function () {
@@ -175,9 +191,16 @@
         item.star.addEventListener("click", function () {
             toggleFavorite(item);
         });
-        paintStar(item.star, item);
+        if (doneLabel) {
+            item.doneButton = el("button", { type: "button", className: "done-toggle" });
+            item.doneButton.setAttribute("aria-description", item.title);
+            item.doneButton.addEventListener("click", function () {
+                toggleDone(item);
+            });
+        }
 
-        item.card = el("li", { className: "card" }, open, item.star);
+        item.card = el("li", { className: "card" }, open, item.doneButton, item.star);
+        paintCard(item);
     });
 
     // ---------- Search, filter and sort ----------
@@ -199,7 +222,8 @@
         visible = sorted.filter(function (item) {
             return item.searchText.includes(query) &&
                 (!activeGroup || item.group === activeGroup) &&
-                (!favoritesOnly || favorites.has(favoriteKey(item)));
+                (!favoritesOnly || store.favorites.has(itemKey(item))) &&
+                !(hideDone && hideDone.getAttribute("aria-pressed") === "true" && isDone(item));
         });
 
         // Only move cards when the order changes, so keyboard focus is kept.
@@ -210,9 +234,14 @@
             item.card.hidden = !visible.includes(item);
         });
 
+        if (progress) {
+            progress.update(collection.items.filter(isReleased).map(itemKey));
+        }
+
         count.textContent = "Showing " + visible.length + " of " + collection.items.length;
         emptyMessage.hidden = visible.length > 0;
-        emptyMessage.textContent = favoritesOnly && !query && !activeGroup
+        emptyMessage.textContent = favoritesOnly && !query && !activeGroup &&
+            !collection.items.some(function (item) { return store.favorites.has(itemKey(item)); })
             ? "No favorites yet. Select the ☆ on a card to save it."
             : "Nothing matches. Try a different search or filter.";
     }
@@ -225,10 +254,11 @@
     const text = el("p", {});
     const link = el("a", { className: "button", target: "_blank", rel: "noopener" });
     const favoriteButton = el("button", { type: "button", className: "button secondary" });
+    const doneButton = el("button", { type: "button", className: "button secondary" });
     const body = el("div", { className: "details-body" },
         media,
         el("div", {}, heading, meta, text,
-            el("div", { className: "details-actions" }, link, favoriteButton))
+            el("div", { className: "details-actions" }, link, doneLabel && doneButton, favoriteButton))
     );
 
     function navButton(label, action) {
@@ -250,10 +280,13 @@
 
     let current = null;
 
-    function paintDialogFavorite() {
-        const saved = favorites.has(favoriteKey(current));
+    function paintDialogButtons() {
+        const saved = store.favorites.has(itemKey(current));
         favoriteButton.textContent = saved ? "★ Saved" : "☆ Add to favorites";
         favoriteButton.setAttribute("aria-pressed", String(saved));
+        if (doneLabel) {
+            paintDone(doneButton, current);
+        }
     }
 
     function trailerFrame(item) {
@@ -290,7 +323,7 @@
             link.textContent = target.label;
         }
 
-        paintDialogFavorite();
+        paintDialogButtons();
         previous.disabled = next.disabled = visible.length < 2;
     }
 
@@ -308,6 +341,9 @@
 
     favoriteButton.addEventListener("click", function () {
         toggleFavorite(current);
+    });
+    doneButton.addEventListener("click", function () {
+        toggleDone(current);
     });
 
     dialog.addEventListener("keydown", function (event) {
@@ -341,12 +377,17 @@
     sort.addEventListener("change", update);
 
     root.replaceChildren(
-        el("div", { className: "toolbar" }, search, sort, onlyFavorites),
+        el("div", { className: "toolbar" }, search, sort, onlyFavorites, hideDone || ""),
         groupChips.length ? el("div", { className: "toolbar" }, ...groupChips) : "",
+        progress ? progress.element : "",
         count,
         emptyMessage,
         grid,
         dialog
     );
     update();
+
+    // Stay current after changes in another tab or after using "back".
+    window.addEventListener("storage", refresh);
+    window.addEventListener("pageshow", refresh);
 })();
