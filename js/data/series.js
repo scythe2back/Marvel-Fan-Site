@@ -1,5 +1,6 @@
 // To add a series, add one entry to the list.
-// Fields: id, title, date (premiere, YYYY-MM-DD), image, trailer (YouTube video ID), description.
+// Fields: id, title, date (premiere, YYYY-MM-DD), image (optional), trailer (YouTube video ID), description.
+// Without an image, the trailer's YouTube thumbnail is shown.
 
 (function () {
     "use strict";
@@ -41,24 +42,65 @@
             id: "she-hulk", title: "She-Hulk: Attorney at Law", date: "2022-08-18",
             image: "she-hulk.webp", trailer: "u7JsKhI2An0",
             description: "Jennifer Walters navigates the complicated life of a single, 30-something attorney who also happens to be a green 6-foot-7-inch superpowered hulk."
+        },
+        {
+            id: "secret-invasion", title: "Secret Invasion", date: "2023-06-21",
+            trailer: "qZVTkn2NjS0",
+            description: "Nick Fury returns to Earth to stop a faction of shape-shifting Skrulls who have infiltrated humanity."
+        },
+        {
+            id: "echo", title: "Echo", date: "2024-01-09",
+            trailer: "AFUKnherhuw",
+            description: "Pursued by Wilson Fisk's criminal empire, Maya Lopez returns to her hometown and confronts her family and her Choctaw heritage."
+        },
+        {
+            id: "agatha-all-along", title: "Agatha All Along", date: "2024-09-18",
+            trailer: "R9pXbNz6Vbw",
+            description: "Stripped of her powers, Agatha Harkness gathers a coven to take on the trials of the Witches' Road."
+        },
+        {
+            id: "daredevil-born-again", title: "Daredevil: Born Again", date: "2025-03-04",
+            trailer: "7xALolZzhSM",
+            description: "Lawyer Matt Murdock and former crime boss Wilson Fisk, now pursuing politics, find themselves on a collision course. A second season followed in 2026."
+        },
+        {
+            id: "ironheart", title: "Ironheart", date: "2025-06-24",
+            trailer: "WpW36ldAqnM",
+            description: "Young inventor Riri Williams returns to Chicago, where her drive to build a suit of armor pulls her into a world where technology meets magic."
+        },
+        {
+            id: "wonder-man", title: "Wonder Man", date: "2026-01-27",
+            trailer: "lgoxHC7WF9w",
+            description: "Struggling actor Simon Williams chases the lead role in a remake of the superhero film Wonder Man."
+        },
+        {
+            id: "visionquest", title: "VisionQuest", date: "2026-10-13",
+            trailer: "sXKnmgmbkoE",
+            description: "The rebuilt white Vision sets out to make sense of his memories and who he is now."
         }
     ];
+
+    // Every year that has a series gets its own filter button.
+    const years = Array.from(new Set(series.map(function (show) {
+        return show.date.slice(0, 4);
+    }))).sort();
 
     window.COLLECTION = {
         name: "series",
         layout: "wide",
         searchHint: "Search series or characters",
         sorts: [
-            { value: "default", label: "Featured order" },
-            { value: "oldest", label: "Oldest first" },
             { value: "newest", label: "Newest first" },
+            { value: "oldest", label: "Oldest first" },
             { value: "title", label: "Title A–Z" }
         ],
-        groups: ["2021", "2022"],
+        groups: years,
         items: series.map(function (show) {
             const year = show.date.slice(0, 4);
             return Object.assign({}, show, {
-                image: posters + show.image,
+                image: show.image
+                    ? posters + show.image
+                    : "https://i.ytimg.com/vi/" + show.trailer + "/hqdefault.jpg",
                 subtitle: year + " · Disney+",
                 group: year
             });

@@ -507,6 +507,10 @@ main {
     background: #000;
 }
 
+.avatar .card-image {
+    object-position: top;
+}
+
 .wide .card-image {
     aspect-ratio: 16 / 9;
 }
@@ -624,6 +628,10 @@ main {
 
 .details-media img {
     width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: contain;
+    background: #000;
     border-radius: 10px;
 }
 

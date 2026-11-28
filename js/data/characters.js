@@ -1,5 +1,7 @@
 // To add a character, add one row: [name, type, affiliation or role, description].
 // Type must be "Hero", "Villain" or "Antihero".
+// Picture: assets/images/characters/<name-in-lowercase-with-hyphens>.webp
+// Initials are shown when there is no picture.
 
 (function () {
     "use strict";
@@ -55,8 +57,10 @@
         ],
         groups: ["Hero", "Villain", "Antihero"],
         items: characters.map(function (row) {
+            const id = row[0].toLowerCase().replace(/\s+/g, "-");
             return {
-                id: row[0].toLowerCase().replace(/\s+/g, "-"),
+                id: id,
+                image: "assets/images/characters/" + id + ".webp",
                 title: row[0],
                 group: row[1],
                 subtitle: row[1],

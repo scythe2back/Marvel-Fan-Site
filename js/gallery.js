@@ -73,16 +73,24 @@
     // ---------- Pictures ----------
 
     function picture(item) {
-        if (item.image) {
-            return el("img", {
-                className: "card-image",
-                src: item.image,
-                alt: "",
-                loading: "lazy"
-            });
+        if (!item.image) {
+            return initials(item);
         }
 
-        // Characters have no artwork, so show their initials instead.
+        const image = el("img", {
+            className: "card-image",
+            src: item.image,
+            alt: "",
+            loading: "lazy"
+        });
+        image.addEventListener("error", function () {
+            image.replaceWith(initials(item));
+        });
+        return image;
+    }
+
+    // Stands in for a missing picture.
+    function initials(item) {
         const letters = item.title
             .replace(/^(The|Doctor) /, "")
             .split(/[\s-]+/)
@@ -265,8 +273,8 @@
         current = item;
         body.classList.toggle("stacked", Boolean(item.trailer));
         media.replaceChildren(item.trailer ? trailerFrame(item) : picture(item));
-        if (!item.trailer && item.image) {
-            media.firstChild.alt = "Cover of " + item.title;
+        if (!item.trailer && media.firstChild.tagName === "IMG") {
+            media.firstChild.alt = (collection.name === "comics" ? "Cover of " : "Artwork of ") + item.title;
         }
 
         heading.textContent = item.title;
