@@ -314,13 +314,11 @@
         meta.textContent = [item.subtitle, item.meta].filter(Boolean).join(" · ");
         text.textContent = item.description;
 
-        const target = item.trailer
-            ? { url: "https://www.youtube.com/watch?v=" + item.trailer, label: "Watch on YouTube" }
-            : item.link;
-        link.hidden = !target;
-        if (target) {
-            link.href = target.url;
-            link.textContent = target.label;
+        // Only comics have a link; trailers play in the pop-up itself.
+        link.hidden = !item.link;
+        if (item.link) {
+            link.href = item.link.url;
+            link.textContent = item.link.label;
         }
 
         paintDialogButtons();
