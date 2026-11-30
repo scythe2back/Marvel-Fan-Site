@@ -11,9 +11,11 @@ A fan-made guide to Marvel comics, series, movies and characters, built with pla
 - Responsive layout with a mobile menu
 - Search, sorting and filters on the Comics, Series, Movies and Characters pages
 - Details pop-up with previous and next navigation
+- Character pop-ups that link to the movies and series they appear in
 - Trailers for series and movies
 - Favorites and a read/watched tracker with progress bars, saved in the visitor's browser
 - Watch order timeline in release or story order, filtered by saga
+- Home page countdown that switches to the trailer on release day
 - Custom 404 page
 - Compressed WebP images and a video poster
 - Keyboard-friendly controls and reduced-motion support

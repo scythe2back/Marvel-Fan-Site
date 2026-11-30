@@ -255,9 +255,12 @@
     const link = el("a", { className: "button", target: "_blank", rel: "noopener" });
     const favoriteButton = el("button", { type: "button", className: "button secondary" });
     const doneButton = el("button", { type: "button", className: "button secondary" });
+    const appearanceList = el("ul", {});
+    const appearances = el("div", { className: "details-appearances" },
+        el("h3", { textContent: "Appears in" }), appearanceList);
     const body = el("div", { className: "details-body" },
         media,
-        el("div", {}, heading, meta, text,
+        el("div", {}, heading, meta, text, appearances,
             el("div", { className: "details-actions" }, link, doneLabel && doneButton, favoriteButton))
     );
 
@@ -302,6 +305,30 @@
         return frame;
     }
 
+    // Links to the movies and series a character is in, oldest first.
+    function showAppearances(item) {
+        const entries = (item.appearances || []).map(function (key) {
+            const parts = key.split(":");
+            const found = window.COLLECTIONS[parts[0]].items.find(function (other) {
+                return other.id === parts[1];
+            });
+            return found && { page: parts[0], item: found };
+        }).filter(Boolean).sort(function (a, b) {
+            return a.item.date.localeCompare(b.item.date);
+        });
+
+        appearances.hidden = !entries.length;
+        appearanceList.replaceChildren(...entries.map(function (entry) {
+            const note = entry.item.date.slice(0, 4) +
+                (entry.page === "series" ? " series" : "") +
+                (isReleased(entry.item) ? "" : ", coming soon");
+            return el("li", {},
+                el("a", { href: entry.page + ".html#" + entry.item.id },
+                    entry.item.title + " ",
+                    el("span", { textContent: "(" + note + ")" })));
+        }));
+    }
+
     function show(item) {
         current = item;
         body.classList.toggle("stacked", Boolean(item.trailer));
@@ -313,6 +340,7 @@
         heading.textContent = item.title;
         meta.textContent = [item.subtitle, item.meta].filter(Boolean).join(" · ");
         text.textContent = item.description;
+        showAppearances(item);
 
         // Only comics have a link; trailers play in the pop-up itself.
         link.hidden = !item.link;
@@ -367,7 +395,24 @@
     // Removing the player stops any trailer that is still playing.
     dialog.addEventListener("close", function () {
         media.replaceChildren();
+        // Otherwise reloading the page would open the same title again.
+        if (location.hash) {
+            history.replaceState(null, "", location.pathname + location.search);
+        }
     });
+
+    // An address such as movies.html#endgame opens that title's pop-up.
+    function openFromAddress() {
+        const item = collection.items.find(function (other) {
+            return "#" + other.id === location.hash;
+        });
+        if (item) {
+            show(item);
+            if (!dialog.open) {
+                dialog.showModal();
+            }
+        }
+    }
 
     // ---------- Put the page together ----------
 
@@ -384,6 +429,8 @@
         dialog
     );
     update();
+    openFromAddress();
+    window.addEventListener("hashchange", openFromAddress);
 
     // Stay current after changes in another tab or after using "back".
     window.addEventListener("storage", refresh);

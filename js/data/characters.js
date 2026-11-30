@@ -3,6 +3,8 @@
 // Picture: assets/images/characters/<name-in-lowercase-with-hyphens>.webp
 // Initials are shown when there is no picture.
 // latestFilm lists the most recent released MCU film each character appears in.
+// appearances lists the main live-action roles among the movies and series on this
+// site, as "movies:<id>" or "series:<id>". Brief cameos and animated titles are left out.
 
 (function () {
     "use strict";
@@ -70,7 +72,7 @@
         "loki": "Avengers: Endgame",
         "green-goblin": "Spider-Man: No Way Home",
         "kang-the-conqueror": "Ant-Man and the Wasp: Quantumania",
-        "red-skull": "Avengers: Infinity War",
+        "red-skull": "Avengers: Endgame",
         "doctor-octopus": "Spider-Man: No Way Home",
         "dormammu": "Doctor Strange",
         "mysterio": "Spider-Man: Far From Home",
@@ -80,6 +82,43 @@
         "namor": "Black Panther: Wakanda Forever",
         "deadpool": "Deadpool & Wolverine",
         "punisher": "Spider-Man: Brand New Day"
+    };
+
+    const appearances = {
+        "spider-man": ["movies:civil-war", "movies:homecoming", "movies:infinity-war", "movies:endgame", "movies:far-from-home", "movies:no-way-home", "movies:brand-new-day"],
+        "captain-america": ["movies:first-avenger", "movies:the-avengers", "movies:winter-soldier", "movies:age-of-ultron", "movies:civil-war", "movies:infinity-war", "movies:endgame", "movies:doomsday"],
+        "iron-man": ["movies:iron-man", "movies:iron-man-2", "movies:the-avengers", "movies:iron-man-3", "movies:age-of-ultron", "movies:civil-war", "movies:homecoming", "movies:infinity-war", "movies:endgame"],
+        "thor": ["movies:thor", "movies:the-avengers", "movies:dark-world", "movies:age-of-ultron", "movies:ragnarok", "movies:infinity-war", "movies:endgame", "movies:love-and-thunder", "movies:doomsday"],
+        "hulk": ["movies:incredible-hulk", "movies:the-avengers", "movies:age-of-ultron", "movies:ragnarok", "movies:infinity-war", "movies:endgame", "movies:brand-new-day", "series:she-hulk"],
+        "ant-man": ["movies:ant-man", "movies:civil-war", "movies:ant-man-and-the-wasp", "movies:endgame", "movies:quantumania", "movies:doomsday"],
+        "wasp": ["movies:ant-man", "movies:ant-man-and-the-wasp", "movies:endgame", "movies:quantumania"],
+        "wolverine": ["movies:deadpool-wolverine"],
+        "black-panther": ["movies:civil-war", "movies:black-panther", "movies:infinity-war", "movies:endgame"],
+        "doctor-strange": ["movies:doctor-strange", "movies:ragnarok", "movies:infinity-war", "movies:endgame", "movies:no-way-home", "movies:multiverse-of-madness"],
+        "daredevil": ["movies:no-way-home", "series:daredevil", "series:the-defenders", "series:she-hulk", "series:echo", "series:daredevil-born-again"],
+        "captain-marvel": ["movies:captain-marvel", "movies:endgame", "movies:the-marvels"],
+        "blade": ["movies:deadpool-wolverine"],
+        "black-widow": ["movies:iron-man-2", "movies:the-avengers", "movies:winter-soldier", "movies:age-of-ultron", "movies:civil-war", "movies:infinity-war", "movies:endgame", "movies:black-widow"],
+        "hawkeye": ["movies:the-avengers", "movies:age-of-ultron", "movies:civil-war", "movies:endgame", "series:hawkeye"],
+        "doctor-doom": ["movies:endgame", "movies:doomsday"],
+        "magneto": ["movies:doomsday"],
+        "ultron": ["movies:age-of-ultron"],
+        "thanos": ["movies:guardians", "movies:infinity-war", "movies:endgame"],
+        "loki": ["movies:thor", "movies:the-avengers", "movies:dark-world", "movies:ragnarok", "movies:infinity-war", "movies:endgame", "movies:doomsday", "series:loki"],
+        "green-goblin": ["movies:no-way-home"],
+        "kang-the-conqueror": ["movies:quantumania", "series:loki"],
+        "red-skull": ["movies:first-avenger", "movies:infinity-war", "movies:endgame"],
+        "doctor-octopus": ["movies:no-way-home"],
+        "dormammu": ["movies:doctor-strange"],
+        "mysterio": ["movies:far-from-home"],
+        "electro": ["movies:no-way-home"],
+        "vulture": ["movies:homecoming"],
+        "venom": ["movies:no-way-home"],
+        "namor": ["movies:wakanda-forever", "movies:doomsday"],
+        "deadpool": ["movies:deadpool-wolverine"],
+        "punisher": ["movies:brand-new-day", "series:daredevil", "series:the-punisher", "series:daredevil-born-again", "series:one-last-kill"],
+        "kingpin": ["series:daredevil", "series:hawkeye", "series:echo", "series:daredevil-born-again"],
+        "ghost-rider": ["series:agents-of-shield"]
     };
 
     window.COLLECTIONS = window.COLLECTIONS || {};
@@ -101,7 +140,8 @@
                 group: row[1],
                 subtitle: row[1],
                 meta: row[2] + (latestFilm[id] ? " · Latest film: " + latestFilm[id] : ""),
-                description: row[3]
+                description: row[3],
+                appearances: appearances[id] || []
             };
         })
     };
