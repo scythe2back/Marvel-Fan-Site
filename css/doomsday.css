@@ -166,6 +166,11 @@ html.doom .card[data-doomsday]::after {
     content: "In Doomsday";
 }
 
+/* Keeps the initials of a card without a picture clear of the tag. */
+html.doom .card[data-doomsday] .initials {
+    margin-top: 48px;
+}
+
 html.doom .timeline-item[data-key="movies:doomsday"] h3::after {
     display: inline-block;
     margin-left: 10px;

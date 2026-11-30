@@ -1,6 +1,7 @@
 // To add a character, add one row: [name, type, affiliation or role, description].
 // Type must be "Hero", "Villain" or "Antihero".
-// Picture: assets/images/characters/<name-in-lowercase-with-hyphens>.webp
+// Picture: assets/images/characters/<name-in-lowercase-with-hyphens>.webp,
+// without punctuation (for example us-agent.webp).
 // Initials are shown when there is no picture.
 // latestFilm lists the most recent released MCU film each character appears in.
 // appearances lists the main live-action roles among the movies and series on this
@@ -25,6 +26,23 @@
         ["Blade", "Hero", "Vampire hunter", "A part-vampire warrior who hunts the creatures of the night."],
         ["Black Widow", "Hero", "Avengers", "Natasha Romanoff, a former spy and master of combat and espionage."],
         ["Hawkeye", "Hero", "Avengers", "Clint Barton, an archer whose aim rarely misses."],
+        ["Sam Wilson", "Hero", "Avengers", "A former pararescue airman who flew as the Falcon before taking up the shield as Captain America."],
+        ["Winter Soldier", "Hero", "New Avengers", "Bucky Barnes, Steve Rogers' oldest friend, once brainwashed into an assassin."],
+        ["Peggy Carter", "Hero", "S.H.I.E.L.D.", "A wartime agent who went on to help found S.H.I.E.L.D."],
+        ["Falcon", "Hero", "Avengers", "Joaquin Torres, an Air Force lieutenant who takes over the Falcon's wings."],
+        ["Cassie Lang", "Hero", "Avengers", "Scott Lang's daughter, who builds her own shrinking suit."],
+        ["Shang-Chi", "Hero", "Avengers", "A martial arts master who inherited the power of the Ten Rings."],
+        ["Mister Fantastic", "Hero", "Fantastic Four", "Reed Richards, a brilliant scientist who can stretch his body."],
+        ["Invisible Woman", "Hero", "Fantastic Four", "Sue Storm, who can turn invisible and create force fields."],
+        ["Human Torch", "Hero", "Fantastic Four", "Johnny Storm, who can burst into flame and fly."],
+        ["The Thing", "Hero", "Fantastic Four", "Ben Grimm, a pilot transformed into a rock-skinned powerhouse."],
+        ["Professor X", "Hero", "X-Men", "Charles Xavier, a powerful telepath and founder of the X-Men."],
+        ["Cyclops", "Hero", "X-Men", "Scott Summers, a field leader of the X-Men who fires blasts from his eyes."],
+        ["Beast", "Hero", "X-Men", "Hank McCoy, a blue-furred scientist with great strength and agility."],
+        ["Nightcrawler", "Hero", "X-Men", "Kurt Wagner, a mutant who teleports in a puff of smoke."],
+        ["Gambit", "Hero", "X-Men", "Remy LeBeau, a card-throwing mutant who charges objects with explosive energy."],
+        ["Shuri", "Hero", "Wakanda", "T'Challa's sister, an inventor who takes up the mantle of Black Panther."],
+        ["M'Baku", "Hero", "Wakanda", "The leader of the Jabari, a mountain tribe of Wakanda."],
         ["Doctor Doom", "Villain", "Latveria", "Victor Von Doom, ruler of Latveria, who combines science and sorcery."],
         ["Magneto", "Villain", "Mutants", "A mutant who controls magnetism and fights for mutantkind by any means."],
         ["Ultron", "Villain", "Artificial intelligence", "A robot created by Hank Pym that turned against humanity."],
@@ -41,13 +59,20 @@
         ["Mysterio", "Villain", "Spider-Man foe", "A special effects expert who fights with illusions."],
         ["Electro", "Villain", "Spider-Man foe", "Max Dillon, who can generate and control electricity."],
         ["Vulture", "Villain", "Spider-Man foe", "Adrian Toomes, an engineer who flies with mechanical wings."],
+        ["Mystique", "Villain", "Mutants", "Raven Darkholme, a shape-shifter who can take on anyone's appearance."],
         ["Venom", "Antihero", "Symbiote", "An alien symbiote and its host, best known as Eddie Brock."],
         ["Namor", "Antihero", "Atlantis", "The Sub-Mariner, a proud ruler of the undersea kingdom of Atlantis."],
         ["Deadpool", "Antihero", "Mercenary", "A wisecracking mercenary with a healing factor who often talks to the audience."],
         ["Silver Sable", "Antihero", "Mercenary", "The leader of a skilled team of mercenaries from Symkaria."],
         ["Ghost Rider", "Antihero", "Spirit of Vengeance", "A flaming-skulled rider who punishes the guilty."],
         ["Punisher", "Antihero", "Vigilante", "Frank Castle, who wages a lethal war on crime after losing his family."],
-        ["Black Cat", "Antihero", "Thief", "Felicia Hardy, a cat burglar with a complicated bond with Spider-Man."]
+        ["Black Cat", "Antihero", "Thief", "Felicia Hardy, a cat burglar with a complicated bond with Spider-Man."],
+        ["Yelena Belova", "Antihero", "New Avengers", "A Red Room trained spy and Natasha Romanoff's sister."],
+        ["Red Guardian", "Antihero", "New Avengers", "Alexei Shostakov, a Soviet super soldier looking for another chance at glory."],
+        ["U.S. Agent", "Antihero", "New Avengers", "John Walker, a soldier who briefly carried the title of Captain America."],
+        ["Ghost", "Antihero", "New Avengers", "Ava Starr, who can phase through solid matter."],
+        ["Sentry", "Antihero", "New Avengers", "Bob Reynolds, a man with immense power and a dark side called the Void."],
+        ["Namora", "Antihero", "Talokan", "A fierce warrior of Talokan who fights beside Namor."]
     ];
 
     const latestFilm = {
@@ -81,7 +106,28 @@
         "venom": "Spider-Man: No Way Home",
         "namor": "Black Panther: Wakanda Forever",
         "deadpool": "Deadpool & Wolverine",
-        "punisher": "Spider-Man: Brand New Day"
+        "punisher": "Spider-Man: Brand New Day",
+        "sam-wilson": "Captain America: Brave New World",
+        "winter-soldier": "Thunderbolts*",
+        "peggy-carter": "Avengers: Endgame",
+        "falcon": "Captain America: Brave New World",
+        "cassie-lang": "Ant-Man and the Wasp: Quantumania",
+        "shang-chi": "Shang-Chi and the Legend of the Ten Rings",
+        "mister-fantastic": "The Fantastic Four: First Steps",
+        "invisible-woman": "The Fantastic Four: First Steps",
+        "human-torch": "The Fantastic Four: First Steps",
+        "the-thing": "The Fantastic Four: First Steps",
+        "professor-x": "Doctor Strange in the Multiverse of Madness",
+        "beast": "The Marvels",
+        "gambit": "Deadpool & Wolverine",
+        "shuri": "Black Panther: Wakanda Forever",
+        "mbaku": "Black Panther: Wakanda Forever",
+        "yelena-belova": "Thunderbolts*",
+        "red-guardian": "Thunderbolts*",
+        "us-agent": "Thunderbolts*",
+        "ghost": "Thunderbolts*",
+        "sentry": "Thunderbolts*",
+        "namora": "Black Panther: Wakanda Forever"
     };
 
     const appearances = {
@@ -118,7 +164,31 @@
         "deadpool": ["movies:deadpool-wolverine"],
         "punisher": ["movies:brand-new-day", "series:daredevil", "series:the-punisher", "series:daredevil-born-again", "series:one-last-kill"],
         "kingpin": ["series:daredevil", "series:hawkeye", "series:echo", "series:daredevil-born-again"],
-        "ghost-rider": ["series:agents-of-shield"]
+        "ghost-rider": ["series:agents-of-shield"],
+        "sam-wilson": ["movies:winter-soldier", "movies:civil-war", "movies:infinity-war", "movies:endgame", "movies:brave-new-world", "movies:doomsday", "series:falcon-winter-soldier"],
+        "winter-soldier": ["movies:first-avenger", "movies:winter-soldier", "movies:civil-war", "movies:infinity-war", "movies:endgame", "movies:thunderbolts", "movies:doomsday", "series:falcon-winter-soldier"],
+        "peggy-carter": ["movies:first-avenger", "movies:winter-soldier", "movies:endgame", "movies:doomsday", "series:agent-carter"],
+        "falcon": ["movies:brave-new-world", "movies:doomsday", "series:falcon-winter-soldier"],
+        "cassie-lang": ["movies:ant-man", "movies:ant-man-and-the-wasp", "movies:quantumania", "movies:doomsday"],
+        "shang-chi": ["movies:shang-chi", "movies:doomsday"],
+        "mister-fantastic": ["movies:first-steps", "movies:doomsday"],
+        "invisible-woman": ["movies:first-steps", "movies:doomsday"],
+        "human-torch": ["movies:first-steps", "movies:doomsday"],
+        "the-thing": ["movies:first-steps", "movies:doomsday"],
+        "professor-x": ["movies:multiverse-of-madness", "movies:doomsday"],
+        "cyclops": ["movies:doomsday"],
+        "beast": ["movies:the-marvels", "movies:doomsday"],
+        "nightcrawler": ["movies:doomsday"],
+        "gambit": ["movies:deadpool-wolverine", "movies:doomsday"],
+        "shuri": ["movies:black-panther", "movies:infinity-war", "movies:wakanda-forever", "movies:doomsday"],
+        "mbaku": ["movies:black-panther", "movies:infinity-war", "movies:wakanda-forever", "movies:doomsday"],
+        "mystique": ["movies:doomsday"],
+        "yelena-belova": ["movies:black-widow", "movies:thunderbolts", "movies:doomsday", "series:hawkeye"],
+        "red-guardian": ["movies:black-widow", "movies:thunderbolts", "movies:doomsday"],
+        "us-agent": ["movies:thunderbolts", "movies:doomsday", "series:falcon-winter-soldier"],
+        "ghost": ["movies:ant-man-and-the-wasp", "movies:thunderbolts", "movies:doomsday"],
+        "sentry": ["movies:thunderbolts", "movies:doomsday"],
+        "namora": ["movies:wakanda-forever", "movies:doomsday"]
     };
 
     window.COLLECTIONS = window.COLLECTIONS || {};
@@ -132,7 +202,7 @@
         ],
         groups: ["Hero", "Villain", "Antihero"],
         items: characters.map(function (row) {
-            const id = row[0].toLowerCase().replace(/\s+/g, "-");
+            const id = row[0].toLowerCase().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");
             return {
                 id: id,
                 image: "assets/images/characters/" + id + ".webp",
