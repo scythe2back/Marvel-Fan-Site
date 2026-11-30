@@ -361,7 +361,7 @@
         "she-hulk": ["series:she-hulk"],
         "moon-knight": ["series:moon-knight"],
         "scarlet-scarab": ["series:moon-knight"],
-        "kate-bishop": ["series:hawkeye"],
+        "kate-bishop": ["movies:doomsday", "series:hawkeye"],
         "america-chavez": ["movies:multiverse-of-madness"],
         "katy-chen": ["movies:shang-chi"],
         "hank-pym": ["movies:ant-man", "movies:ant-man-and-the-wasp", "movies:endgame", "movies:quantumania"],
@@ -425,7 +425,7 @@
         "professor-x", "magneto", "cyclops", "beast", "nightcrawler", "mystique", "gambit",
         "winter-soldier", "yelena-belova", "red-guardian", "us-agent", "ghost", "sentry",
         "shuri", "mbaku", "namor", "namora",
-        "shang-chi", "peggy-carter", "falcon", "cassie-lang"
+        "shang-chi", "peggy-carter", "falcon", "cassie-lang", "kate-bishop"
     ];
 
     window.COLLECTIONS = window.COLLECTIONS || {};
