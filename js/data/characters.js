@@ -2,6 +2,7 @@
 // Type must be "Hero", "Villain" or "Antihero".
 // Picture: assets/images/characters/<name-in-lowercase-with-hyphens>.webp
 // Initials are shown when there is no picture.
+// latestFilm lists the most recent released MCU film each character appears in.
 
 (function () {
     "use strict";
@@ -47,6 +48,40 @@
         ["Black Cat", "Antihero", "Thief", "Felicia Hardy, a cat burglar with a complicated bond with Spider-Man."]
     ];
 
+    const latestFilm = {
+        "spider-man": "Spider-Man: Brand New Day",
+        "captain-america": "Avengers: Endgame",
+        "iron-man": "Avengers: Endgame",
+        "thor": "Thor: Love and Thunder",
+        "hulk": "Spider-Man: Brand New Day",
+        "ant-man": "Ant-Man and the Wasp: Quantumania",
+        "wasp": "Ant-Man and the Wasp: Quantumania",
+        "wolverine": "Deadpool & Wolverine",
+        "black-panther": "Avengers: Endgame",
+        "doctor-strange": "Doctor Strange in the Multiverse of Madness",
+        "daredevil": "Spider-Man: No Way Home",
+        "captain-marvel": "The Marvels",
+        "blade": "Deadpool & Wolverine",
+        "black-widow": "Black Widow",
+        "hawkeye": "Avengers: Endgame",
+        "doctor-doom": "Avengers: Endgame (Encore re-release)",
+        "ultron": "Avengers: Age of Ultron",
+        "thanos": "Avengers: Endgame",
+        "loki": "Avengers: Endgame",
+        "green-goblin": "Spider-Man: No Way Home",
+        "kang-the-conqueror": "Ant-Man and the Wasp: Quantumania",
+        "red-skull": "Avengers: Infinity War",
+        "doctor-octopus": "Spider-Man: No Way Home",
+        "dormammu": "Doctor Strange",
+        "mysterio": "Spider-Man: Far From Home",
+        "electro": "Spider-Man: No Way Home",
+        "vulture": "Spider-Man: Homecoming",
+        "venom": "Spider-Man: No Way Home",
+        "namor": "Black Panther: Wakanda Forever",
+        "deadpool": "Deadpool & Wolverine",
+        "punisher": "Spider-Man: Brand New Day"
+    };
+
     window.COLLECTIONS = window.COLLECTIONS || {};
     window.COLLECTIONS.characters = {
         name: "characters",
@@ -65,7 +100,7 @@
                 title: row[0],
                 group: row[1],
                 subtitle: row[1],
-                meta: row[2],
+                meta: row[2] + (latestFilm[id] ? " · Latest film: " + latestFilm[id] : ""),
                 description: row[3]
             };
         })
