@@ -1,7 +1,7 @@
-// Home page, from the release day of Avengers: Doomsday: the countdown section
-// shows the trailer. While the site wears the Doomsday theme (see js/doomsday/theme.js),
-// the page also gets a large banner and a full-screen reveal that plays once per
-// visitor.
+// Home page. The countdown livestream plays in its section on normal days. While
+// the site wears the Doomsday theme (see js/doomsday/theme.js), that section shows
+// the trailer instead, and the page gets a large banner, the cast and a
+// full-screen reveal that plays once per visitor.
 
 (function () {
     "use strict";
@@ -9,7 +9,16 @@
     const doomsday = window.DOOMSDAY;
     const section = document.getElementById("doomsday-clock");
 
-    if (!doomsday || !section || !doomsday.released) {
+    if (!doomsday || !section) {
+        return;
+    }
+
+    if (!doomsday.themed) {
+        // After the film's release, the countdown keeps playing with new wording.
+        if (doomsday.released) {
+            section.querySelector("p").textContent =
+                "Released in theaters on December 18, 2026. Here is Marvel’s official countdown livestream.";
+        }
         return;
     }
 
@@ -18,15 +27,9 @@
     const player = section.querySelector("iframe");
 
     section.querySelector("h2").textContent = "Avengers: Doomsday";
-    section.querySelector("p").textContent = doomsday.themed
-        ? "Watch the final trailer."
-        : "Released in theaters on December 18, 2026. Watch the trailer.";
+    section.querySelector("p").textContent = "Watch the final trailer.";
     player.title = "Avengers: Doomsday trailer";
     player.src = trailer;
-
-    if (!doomsday.themed) {
-        return;
-    }
 
     // While the film is new, its section leads the page.
     section.classList.add("is-premiere");
