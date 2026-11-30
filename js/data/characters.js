@@ -1,4 +1,6 @@
 // To add a character, add one row: [name, type, affiliation or role, description].
+// A fifth value sets the id used for the picture and links, if it should differ
+// from the name.
 // Type must be "Hero", "Villain" or "Antihero".
 // Picture: assets/images/characters/<name-in-lowercase-with-hyphens>.webp,
 // without punctuation (for example us-agent.webp).
@@ -12,12 +14,12 @@
 
     const characters = [
         ["Spider-Man", "Hero", "Avengers", "Peter Parker gained spider powers and learned that with great power comes great responsibility."],
-        ["Captain America", "Hero", "Avengers", "Steve Rogers, a super soldier of the Second World War who carries a shield."],
+        ["Steve Rogers (Captain America)", "Hero", "Avengers", "A super soldier of the Second World War who carries a shield.", "captain-america"],
         ["Iron Man", "Hero", "Avengers", "Tony Stark, an inventor who fights in powered armor of his own design."],
         ["Thor", "Hero", "Avengers", "The Asgardian god of thunder, wielder of the hammer Mjolnir."],
         ["Hulk", "Hero", "Avengers", "Scientist Bruce Banner turns into a green giant whose strength grows with anger."],
         ["Ant-Man", "Hero", "Avengers", "A hero who can shrink to insect size and command ants."],
-        ["Wasp", "Hero", "Avengers", "Janet van Dyne, a founding Avenger who shrinks, flies and fires energy stings."],
+        ["Wasp", "Hero", "Avengers", "Hope van Dyne, an Avenger who shrinks, flies and fires energy stings."],
         ["Wolverine", "Hero", "X-Men", "A mutant with a rapid healing factor and claws bonded with adamantium."],
         ["Black Panther", "Hero", "Avengers", "T'Challa, king and protector of the nation of Wakanda."],
         ["Doctor Strange", "Hero", "Master of the mystic arts", "A former surgeon who defends reality against magical threats."],
@@ -26,7 +28,7 @@
         ["Blade", "Hero", "Vampire hunter", "A part-vampire warrior who hunts the creatures of the night."],
         ["Black Widow", "Hero", "Avengers", "Natasha Romanoff, a former spy and master of combat and espionage."],
         ["Hawkeye", "Hero", "Avengers", "Clint Barton, an archer whose aim rarely misses."],
-        ["Sam Wilson", "Hero", "Avengers", "A former pararescue airman who flew as the Falcon before taking up the shield as Captain America."],
+        ["Sam Wilson (Captain America)", "Hero", "Avengers", "A former pararescue airman who flew as the Falcon before taking up the shield.", "sam-wilson"],
         ["Winter Soldier", "Hero", "New Avengers", "Bucky Barnes, Steve Rogers' oldest friend, once brainwashed into an assassin."],
         ["Peggy Carter", "Hero", "S.H.I.E.L.D.", "A wartime agent who went on to help found S.H.I.E.L.D."],
         ["Falcon", "Hero", "Avengers", "Joaquin Torres, an Air Force lieutenant who takes over the Falcon's wings."],
@@ -202,7 +204,7 @@
         ],
         groups: ["Hero", "Villain", "Antihero"],
         items: characters.map(function (row) {
-            const id = row[0].toLowerCase().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");
+            const id = row[4] || row[0].toLowerCase().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");
             return {
                 id: id,
                 image: "assets/images/characters/" + id + ".webp",
