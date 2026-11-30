@@ -193,6 +193,16 @@
         "namora": ["movies:wakanda-forever", "movies:doomsday"]
     };
 
+    // The Avengers: Doomsday cast in the order it is featured, Doctor Doom first.
+    const doomsdayCast = [
+        "doctor-doom", "captain-america", "thor", "sam-wilson", "ant-man", "loki",
+        "mister-fantastic", "invisible-woman", "human-torch", "the-thing",
+        "professor-x", "magneto", "cyclops", "beast", "nightcrawler", "mystique", "gambit",
+        "winter-soldier", "yelena-belova", "red-guardian", "us-agent", "ghost", "sentry",
+        "shuri", "mbaku", "namor", "namora",
+        "shang-chi", "peggy-carter", "falcon", "cassie-lang"
+    ];
+
     window.COLLECTIONS = window.COLLECTIONS || {};
     window.COLLECTIONS.characters = {
         name: "characters",
@@ -203,6 +213,7 @@
             { value: "title", label: "Name A–Z" }
         ],
         groups: ["Hero", "Villain", "Antihero"],
+        doomsdayCast: doomsdayCast,
         items: characters.map(function (row) {
             const id = row[4] || row[0].toLowerCase().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");
             return {
@@ -217,4 +228,16 @@
             };
         })
     };
+
+    // During the Doomsday takeover (see js/doomsday/theme.js), "Featured order"
+    // starts with the film's cast.
+    if (window.DOOMSDAY && window.DOOMSDAY.themed) {
+        const place = function (item) {
+            const position = doomsdayCast.indexOf(item.id);
+            return position === -1 ? doomsdayCast.length : position;
+        };
+        window.COLLECTIONS.characters.items.sort(function (a, b) {
+            return place(a) - place(b);
+        });
+    }
 })();

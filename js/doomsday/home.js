@@ -122,6 +122,29 @@
     actionsRow.querySelector("a").classList.add("secondary");
     actionsRow.prepend(button("button", "Watch the trailer", playTrailer));
 
+    // ---------- The cast ----------
+
+    const characters = window.COLLECTIONS.characters;
+    const castList = el("ul", "doom-cast-list");
+    characters.doomsdayCast.forEach(function (id) {
+        const person = characters.items.find(function (item) {
+            return item.id === id;
+        });
+        const picture = el("img", "");
+        picture.src = person.image;
+        picture.alt = "";
+        picture.loading = "lazy";
+        const link = el("a", "");
+        link.href = "characters.html#" + person.id; // Opens that character's pop-up.
+        link.append(picture, el("span", "", person.title));
+        const entry = el("li", "");
+        entry.append(link);
+        castList.append(entry);
+    });
+    const cast = el("section", "panel doom-cast");
+    cast.append(el("h2", "", "The cast of Doomsday"), castList);
+    section.after(cast);
+
     // ---------- Play it once for each visitor ----------
 
     const seenKey = "marvel-doomsday-seen";

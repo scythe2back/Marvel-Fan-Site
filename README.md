@@ -15,7 +15,7 @@ A fan-made guide to Marvel comics, series, movies and characters, built with pla
 - Trailers for series and movies
 - Favorites and a read/watched tracker with progress bars, saved in the visitor's browser
 - Watch order timeline in release or story order, filtered by saga
-- Avengers: Doomsday takeover from December 18, 2026 to January 1, 2027: site-wide theme, full-screen reveal and trailer (preview: add `?preview=doomsday` to any page)
+- Avengers: Doomsday takeover from December 18, 2026 to January 1, 2027: site-wide theme, full-screen reveal, trailer and the cast featured first, led by Doctor Doom (preview: add `?preview=doomsday` to any page)
 - Custom 404 page
 - Compressed WebP images and a video poster
 - Keyboard-friendly controls and reduced-motion support
