@@ -74,6 +74,7 @@
         favorites: createList("marvel-favorites"),
         done: createList("marvel-done"),
         createProgress: createProgress,
-        today: today
+        // The Doomsday preview treats the film as released (see js/doomsday/theme.js).
+        today: window.DOOMSDAY && window.DOOMSDAY.preview && today < "2026-12-18" ? "2026-12-18" : today
     };
 })();

@@ -200,6 +200,11 @@
         }
 
         item.card = el("li", { className: "card" }, open, item.doneButton, item.star);
+        // Lets the stylesheet pick out particular titles and their characters.
+        item.card.dataset.key = itemKey(item);
+        if ((item.appearances || []).includes("movies:doomsday")) {
+            item.card.dataset.doomsday = "";
+        }
         paintCard(item);
     });
 

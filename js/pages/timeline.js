@@ -248,6 +248,7 @@
             entry.toggle
         );
         entry.toggle.setAttribute("aria-describedby", "entry-" + index);
+        entry.row.dataset.key = entry.key;
         addBackground(entry);
     });
 

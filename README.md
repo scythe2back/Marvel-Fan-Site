@@ -15,7 +15,7 @@ A fan-made guide to Marvel comics, series, movies and characters, built with pla
 - Trailers for series and movies
 - Favorites and a read/watched tracker with progress bars, saved in the visitor's browser
 - Watch order timeline in release or story order, filtered by saga
-- Home page countdown that switches to the trailer on release day
+- Avengers: Doomsday takeover from December 18, 2026 to January 1, 2027: site-wide theme, full-screen reveal and trailer (preview: add `?preview=doomsday` to any page)
 - Custom 404 page
 - Compressed WebP images and a video poster
 - Keyboard-friendly controls and reduced-motion support
@@ -28,6 +28,8 @@ python -m http.server 8000
 
 Then open http://localhost:8000. Opening the files directly also works, except that YouTube trailers will not play (error 153).
 
+After changing a file in `css/` or `js/`, raise the `?v=` number on its links in the HTML pages so browsers load the new copy.
+
 ## Publish with GitHub Pages
 
 1. Push to the `main` branch.
@@ -39,13 +41,22 @@ Then open http://localhost:8000. Opening the files directly also works, except t
 ```
 index.html, comics.html, series.html, movies.html, characters.html, watch-order.html,
 credits.html, 404.html
-css/style.css
-js/main.js          menu, scroll effects, footer
-js/store.js         saved favorites and progress
-js/gallery.js       cards, search, filters, favorites, pop-up
-js/timeline.js      watch order page
-js/data/            one data file per list, plus the story order
+css/
+  style.css         shared styles
+  doomsday.css      Doomsday takeover theme and reveal
+js/
+  core/
+    main.js         menu, scroll effects, footer (every page)
+    store.js        saved favorites and progress
+  pages/
+    gallery.js      cards, search, filters, favorites, pop-up
+    timeline.js     watch order page
+  data/             one data file per list, plus the story order
+  doomsday/
+    theme.js        switches the Doomsday theme on and off by date (every page)
+    home.js         home page countdown, banner and reveal
 assets/             images and video
+docs/               README screenshot
 ```
 
 ## Add content
