@@ -1,4 +1,5 @@
-// Home page. The countdown livestream plays in its section on normal days. While
+// Home page. The countdown livestream plays in its section on normal days, with
+// sound from the visitor's first click. While
 // the site wears the Doomsday theme (see js/doomsday/theme.js), that section shows
 // the trailer instead, and the page gets a large banner, the cast and a
 // full-screen reveal that plays once per visitor.
@@ -19,6 +20,7 @@
             section.querySelector("p").textContent =
                 "Released in theaters on December 18, 2026. Here is Marvel’s official countdown livestream.";
         }
+        addCountdownSound();
         return;
     }
 
@@ -167,5 +169,106 @@
         section.scrollIntoView({ block: "start" });
     } else if (doomsday.asked || (!doomsday.preview && !seen)) {
         play();
+    }
+
+    // ---------- Countdown sound ----------
+
+    // Browsers only autoplay a video that is muted, so the livestream starts that
+    // way and is unmuted at the first click on the page. Muting it with the button
+    // is remembered.
+    function addCountdownSound() {
+        const stream = section.querySelector("iframe");
+        const intro = document.querySelector("video");
+        const choiceKey = "marvel-countdown-sound";
+        let soundOn = false;
+        let reportedMuted; // The player's own state, once it has sent it.
+
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "button secondary countdown-sound";
+        stream.after(toggle);
+
+        function send(message) {
+            stream.contentWindow.postMessage(JSON.stringify(message), "https://www.youtube.com");
+        }
+
+        function command(name) {
+            send({ event: "command", func: name, args: [] });
+        }
+
+        function label() {
+            toggle.textContent = soundOn ? "Mute countdown" : "Turn sound on";
+        }
+
+        function setSound(on) {
+            soundOn = on;
+            command(on ? "unMute" : "mute");
+            if (on) {
+                command("playVideo");
+            }
+            label();
+        }
+
+        // Asks the player to report changes, including its own volume control.
+        function connect() {
+            send({ event: "listening" });
+            if (soundOn) {
+                setSound(true); // Clicked before the player was ready.
+            }
+        }
+
+        window.addEventListener("message", function (event) {
+            if (event.source !== stream.contentWindow) {
+                return;
+            }
+            let data;
+            try {
+                data = JSON.parse(event.data);
+            } catch (error) {
+                return;
+            }
+            if (!data || !data.info || typeof data.info.muted !== "boolean") {
+                return;
+            }
+            const changed = reportedMuted !== undefined && reportedMuted !== data.info.muted;
+            reportedMuted = data.info.muted;
+            if (changed) {
+                soundOn = !reportedMuted;
+                label();
+            }
+        });
+
+        toggle.addEventListener("click", function () {
+            setSound(!soundOn);
+            try {
+                localStorage.setItem(choiceKey, soundOn ? "on" : "off");
+            } catch (error) {
+                // Storage is blocked, so the choice lasts for this visit only.
+            }
+        });
+
+        let turnedOff = false;
+        try {
+            turnedOff = localStorage.getItem(choiceKey) === "off";
+        } catch (error) {
+            // Storage is blocked.
+        }
+
+        if (!turnedOff) {
+            document.addEventListener("click", function (event) {
+                if (event.target !== toggle && event.target !== intro) {
+                    setSound(true);
+                }
+            }, { once: true });
+        }
+
+        // The two videos on this page should not talk over each other.
+        intro.addEventListener("play", function () {
+            setSound(false);
+        });
+
+        stream.addEventListener("load", connect);
+        label();
+        connect();
     }
 })();
