@@ -173,36 +173,25 @@
 
     // ---------- Countdown sound ----------
 
-    // Browsers usually only autoplay a video that is muted, so the livestream
-    // starts that way and the page then tries to unmute it. If the browser stops
-    // the video for that, it goes back to muted until the first click. Muting it
-    // with the button is remembered.
+    // The livestream should play with sound by itself. Browsers only guarantee
+    // that a muted video starts on its own, so it starts that way and the page
+    // unmutes it at once. If the browser stops the video for that (usual on a
+    // first visit), it goes back to muted until the visitor's first click, tap or
+    // key press anywhere on the page.
     function addCountdownSound() {
         const stream = section.querySelector("iframe");
         const intro = document.querySelector("video");
-        const choiceKey = "marvel-countdown-sound";
-        let soundOn = false;
-        let reportedMuted; // The player's own state, once it has sent it.
-
-        const toggle = document.createElement("button");
-        toggle.type = "button";
-        toggle.className = "button secondary countdown-sound";
-        stream.parentElement.after(toggle);
-
-        const overlay = document.createElement("button");
-        overlay.type = "button";
-        overlay.className = "countdown-overlay";
-        overlay.tabIndex = -1; // Keyboard users have the button below.
-        overlay.setAttribute("aria-hidden", "true");
-        const badge = document.createElement("span");
-        badge.className = "button";
-        badge.textContent = "\uD83D\uDD0A Tap for sound";
-        overlay.append(badge);
-        stream.after(overlay);
-
-        let trying = false; // Unmuted without a click, not yet known to be allowed.
         let tried = false;
+        let done = false; // Sound has been turned on, or must stay off.
+        let muted;
         let playerState;
+
+        // An invisible layer over the livestream, because the page cannot see a
+        // click made inside the player. It goes away once there is sound.
+        const overlay = document.createElement("div");
+        overlay.className = "countdown-overlay";
+        overlay.setAttribute("aria-hidden", "true");
+        stream.after(overlay);
 
         function send(message) {
             stream.contentWindow.postMessage(JSON.stringify(message), "https://www.youtube.com");
@@ -212,47 +201,44 @@
             send({ event: "command", func: name, args: [] });
         }
 
-        function label() {
-            toggle.textContent = soundOn ? "Mute countdown" : "Turn sound on";
-            if (soundOn) {
-                overlay.hidden = true;
-            }
+        function finish() {
+            done = true;
+            overlay.remove();
+            document.removeEventListener("click", firstAction);
+            document.removeEventListener("keydown", firstAction);
         }
 
-        function setSound(on) {
-            trying = false;
-            soundOn = on;
-            command(on ? "unMute" : "mute");
-            if (on) {
-                command("playVideo");
+        function firstAction(event) {
+            // Escape does not count for browsers, and the intro video has its own sound.
+            if (event.key === "Escape" || event.target === intro) {
+                return;
             }
-            label();
+            command("unMute");
+            command("playVideo");
+            finish();
         }
 
         function trySound() {
             tried = true;
-            trying = true;
             command("unMute");
             setTimeout(function () {
-                if (!trying) {
-                    return; // The visitor clicked in the meantime.
+                if (done) {
+                    return; // The visitor acted in the meantime.
                 }
-                trying = false;
-                if (playerState === 1 && reportedMuted === false) {
-                    soundOn = true;
+                if (playerState === 1 && muted === false) {
+                    finish();
                 } else {
                     command("mute");
                     command("playVideo");
                 }
-                label();
             }, 1500);
         }
 
-        // Asks the player to report changes, including its own volume control.
+        // Asks the player to report its state.
         function connect() {
             send({ event: "listening" });
-            if (soundOn) {
-                setSound(true); // Clicked before the player was ready.
+            if (done && intro.paused) {
+                command("unMute"); // Clicked before the player was ready.
             }
         }
 
@@ -272,56 +258,24 @@
             if (typeof data.info.playerState === "number") {
                 playerState = data.info.playerState;
             }
-            if (typeof data.info.muted !== "boolean") {
-                return;
-            }
-            const changed = reportedMuted !== undefined && reportedMuted !== data.info.muted;
-            reportedMuted = data.info.muted;
-            if (changed && !trying) {
-                soundOn = !reportedMuted;
-                label();
-            }
-            if (!tried && !turnedOff && !soundOn) {
-                trySound();
-            }
-        });
-
-        toggle.addEventListener("click", function () {
-            setSound(!soundOn);
-            try {
-                localStorage.setItem(choiceKey, soundOn ? "on" : "off");
-            } catch (error) {
-                // Storage is blocked, so the choice lasts for this visit only.
-            }
-        });
-
-        overlay.addEventListener("click", function () {
-            setSound(true);
-        });
-
-        let turnedOff = false;
-        try {
-            turnedOff = localStorage.getItem(choiceKey) === "off";
-        } catch (error) {
-            // Storage is blocked.
-        }
-
-        if (!turnedOff) {
-            document.addEventListener("click", function (event) {
-                if (event.target !== toggle && event.target !== intro) {
-                    setSound(true);
+            if (typeof data.info.muted === "boolean") {
+                muted = data.info.muted;
+                if (!tried && !done) {
+                    trySound();
                 }
-            }, { once: true });
-        }
+            }
+        });
+
+        document.addEventListener("click", firstAction);
+        document.addEventListener("keydown", firstAction);
 
         // The two videos on this page should not talk over each other.
         intro.addEventListener("play", function () {
-            setSound(false);
+            finish();
+            command("mute");
         });
 
-        overlay.hidden = turnedOff;
         stream.addEventListener("load", connect);
-        label();
         connect();
     }
 })();
