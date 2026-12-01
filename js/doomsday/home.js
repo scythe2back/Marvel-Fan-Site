@@ -1,5 +1,5 @@
 // Home page. The countdown livestream plays in its section on normal days, with
-// sound from the visitor's first click. While
+// sound at once if the browser allows it, otherwise from the first click. While
 // the site wears the Doomsday theme (see js/doomsday/theme.js), that section shows
 // the trailer instead, and the page gets a large banner, the cast and a
 // full-screen reveal that plays once per visitor.
@@ -173,9 +173,10 @@
 
     // ---------- Countdown sound ----------
 
-    // Browsers only autoplay a video that is muted, so the livestream starts that
-    // way and is unmuted at the first click on the page. Muting it with the button
-    // is remembered.
+    // Browsers usually only autoplay a video that is muted, so the livestream
+    // starts that way and the page then tries to unmute it. If the browser stops
+    // the video for that, it goes back to muted until the first click. Muting it
+    // with the button is remembered.
     function addCountdownSound() {
         const stream = section.querySelector("iframe");
         const intro = document.querySelector("video");
@@ -186,7 +187,22 @@
         const toggle = document.createElement("button");
         toggle.type = "button";
         toggle.className = "button secondary countdown-sound";
-        stream.after(toggle);
+        stream.parentElement.after(toggle);
+
+        const overlay = document.createElement("button");
+        overlay.type = "button";
+        overlay.className = "countdown-overlay";
+        overlay.tabIndex = -1; // Keyboard users have the button below.
+        overlay.setAttribute("aria-hidden", "true");
+        const badge = document.createElement("span");
+        badge.className = "button";
+        badge.textContent = "\uD83D\uDD0A Tap for sound";
+        overlay.append(badge);
+        stream.after(overlay);
+
+        let trying = false; // Unmuted without a click, not yet known to be allowed.
+        let tried = false;
+        let playerState;
 
         function send(message) {
             stream.contentWindow.postMessage(JSON.stringify(message), "https://www.youtube.com");
@@ -198,15 +214,38 @@
 
         function label() {
             toggle.textContent = soundOn ? "Mute countdown" : "Turn sound on";
+            if (soundOn) {
+                overlay.hidden = true;
+            }
         }
 
         function setSound(on) {
+            trying = false;
             soundOn = on;
             command(on ? "unMute" : "mute");
             if (on) {
                 command("playVideo");
             }
             label();
+        }
+
+        function trySound() {
+            tried = true;
+            trying = true;
+            command("unMute");
+            setTimeout(function () {
+                if (!trying) {
+                    return; // The visitor clicked in the meantime.
+                }
+                trying = false;
+                if (playerState === 1 && reportedMuted === false) {
+                    soundOn = true;
+                } else {
+                    command("mute");
+                    command("playVideo");
+                }
+                label();
+            }, 1500);
         }
 
         // Asks the player to report changes, including its own volume control.
@@ -227,14 +266,23 @@
             } catch (error) {
                 return;
             }
-            if (!data || !data.info || typeof data.info.muted !== "boolean") {
+            if (!data || !data.info) {
+                return;
+            }
+            if (typeof data.info.playerState === "number") {
+                playerState = data.info.playerState;
+            }
+            if (typeof data.info.muted !== "boolean") {
                 return;
             }
             const changed = reportedMuted !== undefined && reportedMuted !== data.info.muted;
             reportedMuted = data.info.muted;
-            if (changed) {
+            if (changed && !trying) {
                 soundOn = !reportedMuted;
                 label();
+            }
+            if (!tried && !turnedOff && !soundOn) {
+                trySound();
             }
         });
 
@@ -245,6 +293,10 @@
             } catch (error) {
                 // Storage is blocked, so the choice lasts for this visit only.
             }
+        });
+
+        overlay.addEventListener("click", function () {
+            setSound(true);
         });
 
         let turnedOff = false;
@@ -267,6 +319,7 @@
             setSound(false);
         });
 
+        overlay.hidden = turnedOff;
         stream.addEventListener("load", connect);
         label();
         connect();

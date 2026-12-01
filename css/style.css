@@ -452,6 +452,30 @@ main {
     background: #000;
 }
 
+.countdown-player {
+    position: relative;
+}
+
+/* Covers the livestream until it has sound, because the page cannot see a click
+   made inside the player. */
+.countdown-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    padding: 0 0 6%;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.countdown-overlay[hidden] {
+    display: none;
+}
+
 .countdown-sound {
     margin-top: 14px;
 }
