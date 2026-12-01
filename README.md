@@ -2,7 +2,7 @@
 
 A fan-made guide to Marvel comics, series, movies and characters, built with plain HTML, CSS and JavaScript. No frameworks and no build step.
 
-**Live site:** https://scythe2back.github.io/Marvel-Fan-Site/ (available once GitHub Pages is enabled)
+**Live site:** https://scythe-marvel-fansite.vercel.app/
 
 ![Home page](docs/screenshot.jpg)
 
@@ -31,11 +31,9 @@ Then open http://localhost:8000. Opening the files directly also works, except t
 
 After changing a file in `css/` or `js/`, raise the `?v=` number on its links in the HTML pages so browsers load the new copy.
 
-## Publish with GitHub Pages
+## Publishing
 
-1. Push to the `main` branch.
-2. On GitHub, open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
+The site is hosted on Vercel. Push to the `main` branch to publish it.
 
 ## Project structure
 
