@@ -60,7 +60,8 @@ html.doom .site-header {
 }
 
 html.doom .logo img {
-    filter: hue-rotate(135deg) drop-shadow(0 0 8px rgba(61, 230, 115, 0.7));
+    height: 44px;
+    filter: drop-shadow(0 0 8px rgba(61, 230, 115, 0.7));
 }
 
 html.doom .site-footer {
@@ -444,6 +445,31 @@ html:has(.premiere[open]) {
     animation: premiere-hide 0.5s 5.4s forwards;
 }
 
+/* ---------- The trailer clip, before the title ---------- */
+
+.premiere-clip[open] {
+    justify-content: center;
+    gap: 12px;
+}
+
+/* Nothing may cover the video player, so the glow is off and "Skip" sits above it. */
+.premiere-clip::after {
+    display: none;
+}
+
+.premiere-clip .premiere-skip {
+    position: static;
+    align-self: flex-end;
+    margin-right: 16px;
+    animation: none;
+}
+
+.premiere-screen {
+    width: min(100%, (100vh - 140px) * 16 / 9);
+    aspect-ratio: 16 / 9;
+    border: 0;
+}
+
 /* ---------- The section on the page ---------- */
 
 #doomsday-clock.is-premiere {
@@ -614,5 +640,9 @@ html:has(.premiere[open]) {
     .premiere-flash,
     .premiere-skip {
         display: none;
+    }
+
+    .premiere-clip .premiere-skip {
+        display: block;
     }
 }

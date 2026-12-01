@@ -16,7 +16,7 @@ A fan-made guide to Marvel comics, series, movies and characters, built with pla
 - Favorites and a read/watched tracker with progress bars, saved in the visitor's browser
 - Watch order timeline in release or story order, filtered by saga
 - Doomsday Clock countdown that plays by itself on the Home page, with sound at once where the browser allows it, otherwise from the first click, tap or key press
-- Avengers: Doomsday takeover from December 18, 2026 to January 1, 2027: site-wide theme, full-screen reveal, trailer and the cast featured first, led by Doctor Doom (preview: add `?preview=doomsday` to any page)
+- Avengers: Doomsday takeover from December 18, 2026 to January 1, 2027: site-wide theme, full-screen reveal that starts by itself with a scene from the official trailer, trailer and the cast featured first, led by Doctor Doom (preview: add `?preview=doomsday` to any page)
 - Custom 404 page
 - Compressed WebP images and a video poster
 - Keyboard-friendly controls and reduced-motion support

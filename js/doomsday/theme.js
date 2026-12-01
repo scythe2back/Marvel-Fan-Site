@@ -104,6 +104,18 @@
             color.content = "#17a34a";
         }
 
+        // The green logo and tab icon.
+        const logo = document.querySelector(".logo img");
+        if (logo) {
+            logo.src = logo.getAttribute("src").replace("marvel-logo.webp", "marvel-logo-doom.webp");
+            logo.width = 90;
+            logo.height = 44;
+        }
+        const icon = document.querySelector('link[rel="icon"]');
+        if (icon) {
+            icon.href = icon.getAttribute("href").replace("favicon.png", "favicon-doom.png");
+        }
+
         const canvas = document.createElement("canvas");
         canvas.className = "doom-embers";
         canvas.setAttribute("aria-hidden", "true");

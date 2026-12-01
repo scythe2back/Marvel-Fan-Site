@@ -2,7 +2,9 @@
 // sound at once if the browser allows it, otherwise from the first click. While
 // the site wears the Doomsday theme (see js/doomsday/theme.js), that section shows
 // the trailer instead, and the page gets a large banner, the cast and a
-// full-screen reveal that plays once per visitor.
+// full-screen reveal. The reveal runs by itself once per visitor: part of the
+// official trailer, then the animated title. The clip has sound at once if the
+// browser allows it, otherwise from the first click or key press.
 
 (function () {
     "use strict";
@@ -12,6 +14,15 @@
 
     if (!doomsday || !section) {
         return;
+    }
+
+    // Whether the browser accepts this click or key press as a reason to allow
+    // sound. Escape and keys such as Shift do not count.
+    function countsForSound(event) {
+        if (event.key === "Escape") {
+            return false;
+        }
+        return !navigator.userActivation || navigator.userActivation.isActive;
     }
 
     if (!doomsday.themed) {
@@ -26,6 +37,10 @@
 
     const trailer = "https://www.youtube.com/embed/Wb8Tq_HD4E8";
     const artwork = "https://i.ytimg.com/vi/Wb8Tq_HD4E8/maxresdefault.jpg";
+    // The part of the trailer that opens the reveal, in seconds: the heroes
+    // assemble, then the title card.
+    const clipStart = 150;
+    const clipEnd = 170;
     const player = section.querySelector("iframe");
 
     section.querySelector("h2").textContent = "Avengers: Doomsday";
@@ -105,7 +120,136 @@
         stopEmbers = doomsday.embers(embers, 110);
     }
 
-    section.append(button("button secondary premiere-replay", "Replay the reveal", play));
+    // ---------- The trailer clip ----------
+
+    // Shown in YouTube's own player, so the picture and sound are the official ones.
+    const clip = el("dialog", "premiere premiere-clip");
+    clip.setAttribute("aria-label", "A scene from the Avengers: Doomsday trailer");
+    let screen = null; // The player, present only while the clip is open.
+    let sound; // Whether the clip should be heard.
+    let tried; // Whether the player has been asked to unmute yet.
+    let muted;
+    let playerState;
+
+    function command(name) {
+        screen.contentWindow.postMessage(JSON.stringify({ event: "command", func: name, args: [] }),
+            "https://www.youtube.com");
+    }
+
+    // Browsers only promise to start a muted video, so the clip starts that way
+    // and is unmuted at once. If the browser stops it for that, it carries on muted.
+    function trySound() {
+        const player = screen;
+        tried = true;
+        command("unMute");
+        setTimeout(function () {
+            if (screen !== player || sound) {
+                return;
+            }
+            if (playerState !== 1 || muted !== false) {
+                command("mute");
+                command("playVideo");
+            }
+        }, 1500);
+    }
+
+    // The first click or key press turns the sound on.
+    function allowSound(event) {
+        // Pressing "Skip" is leaving the clip, not asking to hear it.
+        const skipping = event.target === clipSkip &&
+            (event.type === "click" || event.key === "Enter" || event.key === " ");
+        if (!screen || sound || skipping || !countsForSound(event)) {
+            return;
+        }
+        sound = true;
+        command("unMute");
+        command("playVideo");
+    }
+    document.addEventListener("click", allowSound);
+    document.addEventListener("keydown", allowSound);
+
+    function finishClip() {
+        if (screen) {
+            closeClip();
+            play();
+        }
+    }
+
+    function closeClip() {
+        if (screen) {
+            screen.remove(); // Removing the player also stops its sound.
+            screen = null;
+        }
+        if (clip.open) {
+            clip.close();
+        }
+    }
+
+    const clipSkip = button("premiere-skip", "Skip", finishClip);
+    clip.append(clipSkip);
+    document.body.append(clip);
+
+    // The Escape key leaves for the site.
+    clip.addEventListener("cancel", closeClip);
+
+    function playClip() {
+        screen = el("iframe", "premiere-screen");
+        screen.title = "Avengers: Doomsday trailer clip";
+        screen.allow = "autoplay; encrypted-media; picture-in-picture";
+        screen.referrerPolicy = "strict-origin-when-cross-origin";
+        screen.src = trailer + "?enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&start=" +
+            clipStart + "&end=" + clipEnd;
+        // Asks the player to report its progress.
+        screen.addEventListener("load", function () {
+            this.contentWindow.postMessage(JSON.stringify({ event: "listening" }),
+                "https://www.youtube.com");
+        });
+        sound = false;
+        tried = false;
+        muted = undefined;
+        playerState = undefined;
+        clip.append(screen);
+        clip.showModal();
+        clipSkip.focus();
+    }
+
+    // Moves on to the title when the clip ends, or if the video cannot be played.
+    window.addEventListener("message", function (event) {
+        if (!screen || event.source !== screen.contentWindow) {
+            return;
+        }
+        let data;
+        try {
+            data = JSON.parse(event.data);
+        } catch (error) {
+            return;
+        }
+        if (!data) {
+            return;
+        }
+        const info = data.info || {};
+        if (typeof info.playerState === "number") {
+            playerState = info.playerState;
+        }
+        if (typeof info.muted === "boolean") {
+            muted = info.muted;
+            if (!tried) {
+                if (sound) {
+                    tried = true; // Clicked before the player was ready.
+                    command("unMute");
+                } else {
+                    trySound();
+                }
+            }
+        }
+        const ended = info.playerState === 0 || info.currentTime >= clipEnd - 0.2 ||
+            (data.event === "onStateChange" && data.info === 0);
+        if (ended || data.event === "onError") {
+            finishClip();
+        }
+    });
+
+    section.append(button("button secondary premiere-replay", "Replay the reveal", playClip));
 
     // ---------- The top of the page ----------
 
@@ -168,7 +312,13 @@
     if (location.hash === "#doomsday-clock") {
         section.scrollIntoView({ block: "start" });
     } else if (doomsday.asked || (!doomsday.preview && !seen)) {
-        play();
+        // A video that starts by itself is motion, so those who ask for less of it
+        // go straight to the title.
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            play();
+        } else {
+            playClip();
+        }
     }
 
     // ---------- Countdown sound ----------
@@ -209,8 +359,8 @@
         }
 
         function firstAction(event) {
-            // Escape does not count for browsers, and the intro video has its own sound.
-            if (event.key === "Escape" || event.target === intro) {
+            // The intro video has its own sound.
+            if (!countsForSound(event) || event.target === intro) {
                 return;
             }
             command("unMute");
