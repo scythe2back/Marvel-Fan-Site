@@ -17,8 +17,10 @@ A fan-made guide to Marvel comics, series, movies and characters, built with pla
 - Watch order timeline in release or story order, filtered by saga
 - Doomsday Clock countdown that plays by itself on the Home page, with sound at once where the browser allows it, otherwise from the first click, tap or key press
 - Avengers: Doomsday takeover from December 18, 2026 to January 1, 2027: site-wide theme, full-screen reveal that starts by itself with a scene from the official trailer, trailer and the cast featured first, led by Doctor Doom (preview: add `?preview=doomsday` to any page)
-- Interactive touches: reading-progress line, sparks and notices when saving favorites or finishing a list, cards that tilt and shine, loading shimmer, a pop-up entrance, press `/` to search, a welcome line and counts on Home, and friendly empty states (all switched off for reduced motion)
-- Custom 404 page with quick links
+- Characters: a preview slides up when you hover a card, "Surprise me" opens someone at random, each pop-up lists who the character is often seen with, and a "Which hero are you?" quiz picks a match
+- Movie and series pop-ups list the characters in them, each linking to their profile
+- Interactive touches: reading-progress line, sparks and notices when saving favorites or finishing a list, cards that tilt and shine, loading shimmer, a pop-up entrance, press `/` to search and friendly empty states (all switched off for reduced motion)
+- Custom 404 page
 - Compressed WebP images and a video poster
 - Keyboard-friendly controls and reduced-motion support
 
@@ -52,7 +54,7 @@ js/
   pages/
     gallery.js      cards, search, filters, favorites, pop-up
     timeline.js     watch order page
-    home.js         home page counts and welcome line
+    quiz.js         the "Which hero are you?" quiz
   data/             one data file per list, plus the story order
   doomsday/
     theme.js        switches the Doomsday theme on and off by date (every page)

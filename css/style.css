@@ -83,6 +83,11 @@ a:hover {
     outline-offset: 2px;
 }
 
+/* Headings are focused by the scripts to announce a change, not to be used. */
+[tabindex="-1"]:focus {
+    outline: none;
+}
+
 h1,
 h2,
 h3 {
@@ -1495,50 +1500,6 @@ main {
     animation: float 3.5s ease-in-out infinite;
 }
 
-/* Counts on the Home page */
-.stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin: 0 0 28px;
-    padding: 0;
-    list-style: none;
-}
-
-.stats li {
-    padding: 14px 8px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    text-align: center;
-}
-
-.stats strong {
-    display: block;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 6vw, 3rem);
-    font-weight: 400;
-    line-height: 1;
-}
-
-.stats span {
-    color: var(--muted);
-    font-size: 0.85rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.welcome {
-    margin: 22px auto 0;
-    max-width: 52ch;
-    color: var(--muted);
-    font-size: 0.95rem;
-}
-
-.hero .welcome {
-    margin: 22px auto 0;
-}
-
 /* Watch order */
 .next-up button {
     margin-left: 10px;
@@ -1568,19 +1529,6 @@ main {
 .details[open]::backdrop {
     backdrop-filter: blur(3px);
     animation: fade-in 0.28s;
-}
-
-/* 404 */
-.not-found .code {
-    animation: float 4s ease-in-out infinite;
-}
-
-.quick-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 6px;
 }
 
 .footer-note {
@@ -1637,10 +1585,6 @@ main {
 }
 
 @media (max-width: 760px) {
-    .stats {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
     .founders figcaption {
         font-size: 1.3rem;
     }
@@ -1658,7 +1602,6 @@ main {
     .toast,
     .toast.is-leaving,
     .empty-icon,
-    .not-found .code,
     .favorite.is-popping,
     .done-toggle.is-popping,
     .timeline-item.is-flash,
@@ -1679,5 +1622,315 @@ main {
     .logo:hover img,
     .site-nav a:hover {
         transform: none;
+    }
+}
+
+/* ---------- Characters: preview, who-is-with-whom, quiz ---------- */
+
+.card-media {
+    position: relative;
+    display: block;
+}
+
+/* A preview slides up over the picture (pointer devices only). */
+.card-peek {
+    display: none;
+}
+
+@media (hover: hover) {
+    .card-peek {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 56px 14px 12px;
+        background: linear-gradient(transparent, rgba(7, 7, 13, 0.96) 42%);
+        color: #fff;
+        font-size: 0.82rem;
+        line-height: 1.4;
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.25s, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        pointer-events: none;
+    }
+
+    .card-peek span {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+    }
+
+    .card-peek strong {
+        color: var(--gold);
+        font-size: 0.74rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .card:hover .card-peek,
+    .card:focus-within .card-peek {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.details-costars {
+    margin-bottom: 18px;
+}
+
+.details-costars h3 {
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
+}
+
+.details-costars ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.costar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+
+.costar:hover,
+.costar:focus-visible {
+    border-color: var(--red);
+    background: rgba(217, 24, 31, 0.18);
+    transform: translateY(-2px);
+}
+
+.costar img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+    background: #000;
+}
+
+.costar-more {
+    align-self: center;
+    font-size: 0.85rem;
+}
+
+/* The quiz */
+.quiz {
+    width: min(620px, 100% - 24px);
+    max-height: calc(100vh - 24px);
+    padding: 26px;
+    background: var(--surface-solid);
+    border: 1px solid var(--red);
+    border-radius: var(--radius);
+    color: var(--text);
+}
+
+.quiz[open] {
+    animation: details-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.quiz::backdrop {
+    background: rgba(0, 0, 0, 0.84);
+    backdrop-filter: blur(3px);
+}
+
+.quiz h2 {
+    margin-bottom: 6px;
+}
+
+.quiz-step {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.quiz-bar {
+    display: block;
+    width: 100%;
+    height: 6px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+}
+
+.quiz-bar span {
+    display: block;
+    height: 100%;
+    background: var(--red);
+    border-radius: 999px;
+    transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.quiz-question {
+    margin: 0 0 16px;
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    letter-spacing: 0.04em;
+    line-height: 1.15;
+}
+
+.quiz-options {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+
+.quiz-option:hover,
+.quiz-option:focus-visible {
+    border-color: var(--red);
+    background: rgba(217, 24, 31, 0.16);
+    transform: translateX(4px);
+}
+
+.quiz-option kbd {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    font: 700 0.8rem var(--font-body);
+}
+
+.quiz-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.quiz-result {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 22px;
+}
+
+.quiz-result img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    object-position: top;
+    background: #000;
+    border-radius: 10px;
+    animation: image-in 0.6s both;
+}
+
+.quiz-result h3 {
+    margin-bottom: 4px;
+    font-size: 2.2rem;
+}
+
+.quiz-why {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.quiz-traits {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+}
+
+.quiz-traits li {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    align-items: center;
+    gap: 8px;
+}
+
+.quiz-traits span:last-child {
+    display: block;
+    height: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+}
+
+.quiz-traits i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    border-radius: 999px;
+    transition: width 0.9s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-width: 760px) {
+    .quiz-result {
+        grid-template-columns: 1fr;
+    }
+
+    .quiz-result img {
+        max-width: 190px;
+        margin: 0 auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-peek,
+    .quiz[open],
+    .quiz-result img {
+        animation: none;
+        transition: none;
+    }
+
+    .costar:hover,
+    .quiz-option:hover {
+        transform: none;
+    }
+
+    .quiz-traits i,
+    .quiz-bar span {
+        transition: none;
     }
 }

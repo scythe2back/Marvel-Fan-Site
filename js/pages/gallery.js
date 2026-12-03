@@ -135,6 +135,19 @@
         return image;
     }
 
+    // On a character's card, a short preview slides up when the pointer is over it.
+    function peek(item) {
+        if (collection.name !== "characters" || !item.description) {
+            return null;
+        }
+        const total = (item.appearances || []).length;
+        const box = el("span", { className: "card-peek" },
+            el("span", { textContent: item.description }),
+            total ? el("strong", { textContent: "In " + total + (total === 1 ? " title" : " titles") }) : null);
+        box.setAttribute("aria-hidden", "true"); // The same text is in the pop-up.
+        return box;
+    }
+
     // Stands in for a missing picture.
     function initials(item) {
         const letters = item.title
@@ -202,6 +215,17 @@
         });
     }
 
+    // Opens a title at random (from the ones on screen).
+    const surprise = chip("🎲 Surprise me", false);
+    surprise.removeAttribute("aria-pressed"); // A plain button, not a toggle.
+    surprise.addEventListener("click", function () {
+        const pool = visible.length ? visible : collection.items;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        show(pick);
+        dialog.showModal();
+        window.Toast.show("Meet " + pick.title);
+    });
+
     const count = el("p", { className: "result-count" });
     count.setAttribute("role", "status");
     // Shown when nothing matches: a picture, what happened and a way out.
@@ -237,7 +261,7 @@
             .toLowerCase();
 
         const open = el("button", { type: "button", className: "card-open" },
-            picture(item),
+            el("span", { className: "card-media" }, picture(item), peek(item)),
             el("span", { className: "card-body" },
                 el("span", { className: "card-title", textContent: item.title }),
                 el("span", { className: "card-subtitle", textContent: item.subtitle }),
@@ -330,9 +354,12 @@
     const appearanceList = el("ul", {});
     const appearances = el("div", { className: "details-appearances" },
         el("h3", { textContent: "Appears in" }), appearanceList);
+    const costarHeading = el("h3", {});
+    const costarList = el("ul", {});
+    const costars = el("div", { className: "details-costars" }, costarHeading, costarList);
     const body = el("div", { className: "details-body" },
         media,
-        el("div", {}, heading, meta, text, appearances,
+        el("div", {}, heading, meta, text, appearances, costars,
             el("div", { className: "details-actions" }, link, doneLabel && doneButton, favoriteButton))
     );
 
@@ -402,6 +429,71 @@
         }));
     }
 
+    // Characters that share the most titles with this one.
+    function costarsOf(item) {
+        const mine = new Set(item.appearances || []);
+        return collection.items.filter(function (other) {
+            return other !== item;
+        }).map(function (other) {
+            const shared = (other.appearances || []).filter(function (key) { return mine.has(key); }).length;
+            return { item: other, shared: shared };
+        }).filter(function (entry) {
+            return entry.shared >= 2;
+        }).sort(function (a, b) {
+            return b.shared - a.shared || a.item.order - b.item.order;
+        }).slice(0, 6);
+    }
+
+    function portrait(person) {
+        const image = el("img", { src: person.image, alt: "", loading: "lazy" });
+        image.addEventListener("error", function () {
+            image.hidden = true;
+        });
+        return image;
+    }
+
+    // On a character: who they are often seen with. On a movie or series: who is in it.
+    function showCostars(item) {
+        const everyone = window.COLLECTIONS.characters;
+        const rows = [];
+        let title = "";
+        let more = 0;
+
+        if (collection.name === "characters") {
+            title = "Often seen with";
+            costarsOf(item).forEach(function (entry) {
+                const button = el("button", { type: "button", className: "costar", title: "Together in " + entry.shared + " titles" },
+                    portrait(entry.item), el("span", { textContent: entry.item.title }));
+                button.addEventListener("click", function () {
+                    show(entry.item);
+                    dialog.scrollTop = 0;
+                    heading.tabIndex = -1;
+                    heading.focus();
+                });
+                rows.push(el("li", {}, button));
+            });
+        } else if (everyone && (collection.name === "movies" || collection.name === "series")) {
+            title = "Characters";
+            const key = collection.name + ":" + item.id;
+            const cast = everyone.items.filter(function (person) {
+                return person.appearances.includes(key);
+            });
+            more = Math.max(0, cast.length - 14);
+            cast.slice(0, 14).forEach(function (person) {
+                rows.push(el("li", {}, el("a", { className: "costar", href: "characters.html#" + person.id },
+                    portrait(person), el("span", { textContent: person.title }))));
+            });
+        }
+
+        if (more) {
+            rows.push(el("li", { className: "costar-more" },
+                el("a", { href: "characters.html", textContent: "+" + more + " more" })));
+        }
+        costars.hidden = !rows.length;
+        costarHeading.textContent = title;
+        costarList.replaceChildren(...rows);
+    }
+
     function show(item) {
         current = item;
         body.classList.toggle("stacked", Boolean(item.trailer));
@@ -414,6 +506,7 @@
         meta.textContent = [item.subtitle, item.meta].filter(Boolean).join(" · ");
         text.textContent = item.description;
         showAppearances(item);
+        showCostars(item);
 
         // Only comics have a link; trailers play in the pop-up itself.
         link.hidden = !item.link;
@@ -493,7 +586,7 @@
     sort.addEventListener("change", update);
 
     root.replaceChildren(
-        el("div", { className: "toolbar" }, search, sort, onlyFavorites, hideDone || ""),
+        el("div", { className: "toolbar" }, search, sort, onlyFavorites, hideDone || "", surprise),
         groupChips.length ? el("div", { className: "toolbar" }, ...groupChips) : "",
         progress ? progress.element : "",
         count,

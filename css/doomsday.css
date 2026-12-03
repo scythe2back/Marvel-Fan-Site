@@ -523,11 +523,6 @@ html.doom .map:focus-visible {
     filter: none;
 }
 
-html.doom .stats strong {
-    color: #c9ffd8;
-    text-shadow: 0 0 16px rgba(61, 230, 115, 0.6);
-}
-
 html.doom .timeline-item.is-flash {
     animation-name: row-flash-green;
 }
