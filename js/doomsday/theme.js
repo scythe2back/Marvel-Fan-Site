@@ -98,6 +98,16 @@
 
     document.documentElement.classList.add("doom");
 
+    // The page stays invisible until the scripts have built its Doomsday version
+    // (the Home page is rearranged, the other pages get their banner). Otherwise
+    // the ordinary page would show for a moment first. The timer is a safety net.
+    const html = document.documentElement;
+    html.classList.add("doom-wait");
+    function show() {
+        html.classList.remove("doom-wait");
+    }
+    setTimeout(show, 4000);
+
     // The green logo and tab icon replace the red ones as soon as the page has
     // them, before anything is painted. Waiting for the page to finish loading let
     // the red logo flash first.
@@ -155,5 +165,8 @@
             leave.textContent = "Preview · Exit";
             document.body.append(leave);
         }
+
+        // The page scripts are deferred, so they have all run by now.
+        show();
     });
 })();

@@ -15,6 +15,12 @@ html.doom {
 
 html.doom body {
     overflow-x: clip;
+    transition: opacity 0.2s;
+}
+
+/* Hidden until the page has been built (see js/doomsday/theme.js). */
+html.doom-wait body {
+    opacity: 0;
 }
 
 html.doom a:not(.button, .tile, .logo, .site-nav a, .doom-banner, .doom-preview) {
