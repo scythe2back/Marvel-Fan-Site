@@ -429,6 +429,15 @@
         "shang-chi", "peggy-carter", "falcon", "cassie-lang", "kate-bishop"
     ];
 
+    // From the release of Avengers: Doomsday (or in its preview), that film is the
+    // latest one for everyone in it.
+    function latest(id) {
+        const released = window.DOOMSDAY && window.DOOMSDAY.released;
+        return released && (appearances[id] || []).includes("movies:doomsday")
+            ? "Avengers: Doomsday"
+            : latestFilm[id];
+    }
+
     window.COLLECTIONS = window.COLLECTIONS || {};
     window.COLLECTIONS.characters = {
         name: "characters",
@@ -448,7 +457,7 @@
                 title: row[0],
                 group: row[1],
                 subtitle: row[1],
-                meta: row[2] + (latestFilm[id] ? " · Latest film: " + latestFilm[id] : ""),
+                meta: row[2] + (latest(id) ? " · Latest film: " + latest(id) : ""),
                 description: row[3],
                 appearances: appearances[id] || []
             };

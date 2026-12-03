@@ -4,8 +4,8 @@
 /* ---------- Colours ---------- */
 
 html.doom {
-    --red: #1a9c4b;
-    --red-dark: #107536;
+    --red: #12803c;
+    --red-dark: #0d632e;
     --bg: #020a05;
     --surface: rgba(7, 28, 16, 0.86);
     --surface-solid: #0a1a11;
@@ -59,9 +59,16 @@ html.doom .site-header {
     box-shadow: 0 4px 24px rgba(61, 230, 115, 0.35);
 }
 
+/* A fixed size, so the header does not shift when the green logo replaces the
+   red one, which is hidden until then (see js/doomsday/theme.js). */
 html.doom .logo img {
+    width: 90px;
     height: 44px;
     filter: drop-shadow(0 0 8px rgba(61, 230, 115, 0.7));
+}
+
+html.doom .logo img:not([data-doom]) {
+    visibility: hidden;
 }
 
 html.doom .site-footer {
@@ -91,7 +98,7 @@ html.doom .timeline-item {
 
 /* Green wash over each row's picture, darkest behind the text. */
 html.doom .timeline-art::after {
-    background: linear-gradient(90deg, rgba(5, 40, 20, 0.95) 25%, rgba(16, 120, 58, 0.45) 70%, rgba(5, 40, 20, 0.7));
+    background: linear-gradient(90deg, rgba(5, 40, 20, 0.95) 30%, rgba(10, 84, 40, 0.6) 70%, rgba(5, 40, 20, 0.75));
 }
 
 html.doom .timeline-item .done-toggle:not([aria-pressed="true"]) {
@@ -113,7 +120,7 @@ html.doom #timeline-root h2 {
 }
 
 html.doom .tile-art::after {
-    background: radial-gradient(closest-side, rgba(3, 28, 13, 0.75), rgba(18, 130, 62, 0.35));
+    background: radial-gradient(closest-side, rgba(3, 28, 13, 0.85), rgba(10, 84, 40, 0.5));
 }
 
 /* ---------- Glows ---------- */
@@ -147,7 +154,7 @@ html.doom .card[data-doomsday]::after,
 html.doom .timeline-item[data-key="movies:doomsday"] h3::after {
     content: "Now in theaters";
     padding: 3px 10px;
-    background: #17a34a;
+    background: #12803c;
     border-radius: 999px;
     color: #fff;
     font: 700 0.7rem/1.5 var(--font-body);
@@ -424,7 +431,7 @@ html:has(.premiere[open]) {
 }
 
 .premiere .premiere-watch {
-    background: #17a34a;
+    background: #12803c;
     border-color: #6ee795;
     box-shadow: 0 0 26px rgba(61, 230, 115, 0.6);
 }
@@ -542,8 +549,9 @@ html:has(.premiere[open]) {
     right: 0;
     bottom: 0;
     left: 0;
-    padding: 24px 6px 8px;
-    background: linear-gradient(transparent, rgba(2, 14, 7, 0.95));
+    padding: 30px 6px 8px;
+    background: linear-gradient(transparent, rgba(2, 14, 7, 0.97) 55%);
+    text-shadow: 0 1px 4px #000;
     color: #fff;
     font-family: var(--font-display);
     font-size: 1.05rem;
@@ -558,6 +566,11 @@ html:has(.premiere[open]) {
 }
 
 @media (max-width: 760px) {
+    /* The picture fills the whole row on a phone, so the wash is darker. */
+    html.doom .timeline-art::after {
+        background: linear-gradient(90deg, rgba(5, 40, 20, 0.92) 35%, rgba(5, 40, 20, 0.68));
+    }
+
     .doom-cast-list {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;

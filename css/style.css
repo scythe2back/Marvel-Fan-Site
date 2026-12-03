@@ -1,7 +1,7 @@
 /* Marvel Universe fan site - shared styles */
 
 :root {
-    --red: #ed1d24;
+    --red: #d9181f;
     --red-dark: #b3121a;
     --gold: #ffd23f;
     --bg: #07070d;
@@ -55,6 +55,11 @@ img,
 video,
 iframe {
     max-width: 100%;
+}
+
+iframe:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
 }
 
 img {
@@ -357,7 +362,7 @@ main {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(closest-side, rgba(7, 7, 13, 0.75), rgba(7, 7, 13, 0.35));
+    background: radial-gradient(closest-side, rgba(7, 7, 13, 0.82), rgba(7, 7, 13, 0.45));
 }
 
 .tile-art img {
@@ -847,7 +852,7 @@ main {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(7, 7, 13, 0.94) 25%, rgba(7, 7, 13, 0.35) 70%, rgba(7, 7, 13, 0.6));
+    background: linear-gradient(90deg, rgba(7, 7, 13, 0.94) 30%, rgba(7, 7, 13, 0.55) 70%, rgba(7, 7, 13, 0.7));
 }
 
 .timeline-art img {
@@ -921,6 +926,8 @@ main {
 }
 
 .timeline-info a {
+    display: inline-block;
+    padding: 4px 0;
     font-size: 0.9rem;
 }
 

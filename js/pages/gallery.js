@@ -277,12 +277,13 @@
 
     const previous = navButton("← Previous", function () { step(-1); });
     const next = navButton("Next →", function () { step(1); });
+    const close = navButton("Close", function () { dialog.close(); });
+    // The pop-up opens with this button focused. Otherwise focus lands inside the
+    // trailer, where the arrow keys and Escape cannot reach the pop-up.
+    close.autofocus = true;
     const dialog = el("dialog", { className: "details" },
         body,
-        el("div", { className: "details-nav" },
-            previous,
-            navButton("Close", function () { dialog.close(); }),
-            next)
+        el("div", { className: "details-nav" }, previous, close, next)
     );
     dialog.setAttribute("aria-labelledby", "details-title");
 

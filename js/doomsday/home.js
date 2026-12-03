@@ -131,9 +131,13 @@
     let muted;
     let playerState;
 
+    let loaded = false; // Whether the clip's player is ready to receive messages.
+
     function command(name) {
-        screen.contentWindow.postMessage(JSON.stringify({ event: "command", func: name, args: [] }),
-            "https://www.youtube.com");
+        if (loaded) {
+            screen.contentWindow.postMessage(JSON.stringify({ event: "command", func: name, args: [] }),
+                "https://www.youtube.com");
+        }
     }
 
     // Browsers only promise to start a muted video, so the clip starts that way
@@ -201,9 +205,11 @@
             clipStart + "&end=" + clipEnd;
         // Asks the player to report its progress.
         screen.addEventListener("load", function () {
+            loaded = true;
             this.contentWindow.postMessage(JSON.stringify({ event: "listening" }),
                 "https://www.youtube.com");
         });
+        loaded = false;
         sound = false;
         tried = false;
         muted = undefined;
@@ -343,8 +349,12 @@
         overlay.setAttribute("aria-hidden", "true");
         stream.after(overlay);
 
+        let loaded = false; // Whether the livestream's player can receive messages.
+
         function send(message) {
-            stream.contentWindow.postMessage(JSON.stringify(message), "https://www.youtube.com");
+            if (loaded) {
+                stream.contentWindow.postMessage(JSON.stringify(message), "https://www.youtube.com");
+            }
         }
 
         function command(name) {
@@ -425,7 +435,9 @@
             command("mute");
         });
 
-        stream.addEventListener("load", connect);
-        connect();
+        stream.addEventListener("load", function () {
+            loaded = true;
+            connect();
+        });
     }
 })();

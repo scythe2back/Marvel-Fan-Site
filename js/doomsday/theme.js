@@ -98,23 +98,39 @@
 
     document.documentElement.classList.add("doom");
 
+    // The green logo and tab icon replace the red ones as soon as the page has
+    // them, before anything is painted. Waiting for the page to finish loading let
+    // the red logo flash first.
+    function dress() {
+        const logo = document.querySelector(".logo img");
+        if (logo && !logo.dataset.doom) {
+            logo.src = logo.getAttribute("src").replace("marvel-logo.webp", "marvel-logo-doom.webp");
+            logo.dataset.doom = "yes"; // Until then the stylesheet keeps the logo hidden.
+        }
+        const icon = document.querySelector('link[rel="icon"]');
+        if (icon && !icon.dataset.doom) {
+            icon.href = icon.getAttribute("href").replace("favicon.png", "favicon-doom.png");
+            icon.dataset.doom = "yes";
+        }
+        return Boolean(logo && icon);
+    }
+
+    if (!dress()) {
+        const watcher = new MutationObserver(function () {
+            if (dress()) {
+                watcher.disconnect();
+            }
+        });
+        watcher.observe(document.documentElement, { childList: true, subtree: true });
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         const color = document.querySelector('meta[name="theme-color"]');
         if (color) {
             color.content = "#17a34a";
         }
 
-        // The green logo and tab icon.
-        const logo = document.querySelector(".logo img");
-        if (logo) {
-            logo.src = logo.getAttribute("src").replace("marvel-logo.webp", "marvel-logo-doom.webp");
-            logo.width = 90;
-            logo.height = 44;
-        }
-        const icon = document.querySelector('link[rel="icon"]');
-        if (icon) {
-            icon.href = icon.getAttribute("href").replace("favicon.png", "favicon-doom.png");
-        }
+        dress();
 
         const canvas = document.createElement("canvas");
         canvas.className = "doom-embers";
