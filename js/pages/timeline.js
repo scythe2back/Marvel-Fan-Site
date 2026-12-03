@@ -210,9 +210,33 @@
     });
     typeRow.append(hideWatched);
 
+    function everythingWatched() {
+        return entries.filter(function (entry) {
+            return entry.released;
+        }).every(function (entry) {
+            return store.done.has(entry.key);
+        });
+    }
+
     const orderNote = el("p", { className: "order-note" });
     const progress = store.createProgress("Watched");
     const nextUp = el("p", { className: "next-up" });
+    // "Jump to it" scrolls to the next title and lights its row up for a moment.
+    let jumpTarget = null;
+    const jump = el("button", { type: "button", textContent: "Jump to it" });
+    jump.addEventListener("click", function () {
+        if (!jumpTarget) {
+            return;
+        }
+        const row = jumpTarget.row;
+        row.scrollIntoView({ block: "center" });
+        row.classList.remove("is-flash");
+        void row.offsetWidth; // Lets the animation start again.
+        row.classList.add("is-flash");
+        setTimeout(function () {
+            row.classList.remove("is-flash");
+        }, 1500);
+    });
     const emptyMessage = el("p", { className: "panel empty-message", hidden: true });
     const timeline = el("div", {});
 
@@ -222,8 +246,21 @@
         entry.toggle = el("button", { type: "button", className: "done-toggle" });
         entry.toggle.disabled = !entry.released;
         entry.toggle.addEventListener("click", function () {
+            const wasFinished = everythingWatched();
             store.done.toggle(entry.key);
             update();
+            const watched = store.done.has(entry.key);
+            entry.toggle.classList.remove("is-popping");
+            void entry.toggle.offsetWidth; // Lets the animation start again.
+            entry.toggle.classList.add("is-popping");
+            window.Toast.show(watched ? "Marked as watched" : "Unmarked");
+            if (watched) {
+                window.Burst(entry.toggle, 10);
+            }
+            if (!wasFinished && everythingWatched()) {
+                window.Toast.show("You've watched everything. Avengers, assemble!", { big: true });
+                window.Burst(progress.element, 30);
+            }
         });
 
         const trailer = el("a", {
@@ -328,12 +365,16 @@
             return entry.key;
         }));
 
+        jumpTarget = next;
         if (next) {
             next.row.classList.add("is-next");
-            nextUp.textContent = "Next up: " + next.title;
+            nextUp.replaceChildren("Next up: " + next.title, jump);
         } else {
-            nextUp.textContent = counted.length ? "You're all caught up." : "";
+            nextUp.replaceChildren(counted.length ? "You're all caught up." : "");
         }
+        progress.element.classList.toggle("is-complete", counted.length > 0 && counted.every(function (entry) {
+            return store.done.has(entry.key);
+        }));
 
         emptyMessage.hidden = shown > 0;
         emptyMessage.textContent = counted.length

@@ -41,14 +41,52 @@
         update();
     }
 
-    function toggleFavorite(item) {
-        store.favorites.toggle(itemKey(item));
-        refresh();
+    // A little jump on a button that has just been used.
+    function pop(button) {
+        button.classList.remove("is-popping");
+        void button.offsetWidth; // Lets the animation start again.
+        button.classList.add("is-popping");
+        button.addEventListener("animationend", function () {
+            button.classList.remove("is-popping");
+        }, { once: true });
     }
 
-    function toggleDone(item) {
+    function everythingDone() {
+        return collection.items.filter(isReleased).every(function (item) {
+            return store.done.has(itemKey(item));
+        });
+    }
+
+    const finished = {
+        comics: "You've read every landmark story. Excelsior!",
+        movies: "You've watched every released movie. Avengers, assemble!",
+        series: "You've watched every series. What a multiverse marathon!"
+    };
+
+    function toggleFavorite(item, origin) {
+        store.favorites.toggle(itemKey(item));
+        refresh();
+        const saved = store.favorites.has(itemKey(item));
+        pop(origin);
+        if (saved) {
+            window.Burst(origin, 12);
+        }
+        window.Toast.show(saved ? "Added to favorites" : "Removed from favorites");
+    }
+
+    function toggleDone(item, origin) {
+        const wasFinished = everythingDone();
         store.done.toggle(itemKey(item));
         refresh();
+        pop(origin);
+        window.Toast.show(isDone(item) ? "Marked as " + doneLabel.toLowerCase() : "Unmarked");
+        if (isDone(item)) {
+            window.Burst(origin, 10);
+        }
+        if (!wasFinished && everythingDone()) {
+            window.Toast.show(finished[collection.name] || "All done. Excelsior!", { big: true });
+            window.Burst(progress.element, 30);
+        }
     }
 
     function paintCard(item) {
@@ -88,6 +126,9 @@
             alt: "",
             loading: "lazy"
         });
+        image.addEventListener("load", function () {
+            image.classList.add("is-loaded");
+        });
         image.addEventListener("error", function () {
             image.replaceWith(initials(item));
         });
@@ -113,7 +154,7 @@
 
     // ---------- Toolbar ----------
 
-    const search = el("input", { type: "search", placeholder: collection.searchHint });
+    const search = el("input", { type: "search", placeholder: collection.searchHint + " (press /)" });
     search.setAttribute("aria-label", collection.searchHint);
 
     const sort = el("select", {}, ...collection.sorts.map(function (option) {
@@ -163,7 +204,28 @@
 
     const count = el("p", { className: "result-count" });
     count.setAttribute("role", "status");
-    const emptyMessage = el("p", { className: "panel empty-message", hidden: true });
+    // Shown when nothing matches: a picture, what happened and a way out.
+    const emptyIcon = el("span", { className: "empty-icon" });
+    emptyIcon.setAttribute("aria-hidden", "true");
+    emptyIcon.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+        'stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l16 6v12c0 10-7 18-16 22-9-4-16-12-16-22V10z"/>' +
+        '<path d="M19 19a5 5 0 1 1 7 4.5c-1.5.8-2 1.7-2 3"/><circle cx="24" cy="33" r="0.8" fill="currentColor"/></svg>';
+    const emptyText = el("p", {});
+    const clearButton = el("button", { type: "button", className: "button secondary", textContent: "Clear search and filters" });
+    clearButton.addEventListener("click", function () {
+        search.value = "";
+        activeGroup = "";
+        groupChips.forEach(function (other, index) {
+            other.setAttribute("aria-pressed", String(index === 0));
+        });
+        onlyFavorites.setAttribute("aria-pressed", "false");
+        if (hideDone) {
+            hideDone.setAttribute("aria-pressed", "false");
+        }
+        update();
+        search.focus();
+    });
+    const emptyMessage = el("div", { className: "panel empty-message", hidden: true }, emptyIcon, emptyText, clearButton);
     const grid = el("ul", { className: "gallery " + collection.layout });
 
     // ---------- Cards ----------
@@ -189,13 +251,13 @@
 
         item.star = el("button", { type: "button", className: "favorite" });
         item.star.addEventListener("click", function () {
-            toggleFavorite(item);
+            toggleFavorite(item, item.star);
         });
         if (doneLabel) {
             item.doneButton = el("button", { type: "button", className: "done-toggle" });
             item.doneButton.setAttribute("aria-description", item.title);
             item.doneButton.addEventListener("click", function () {
-                toggleDone(item);
+                toggleDone(item, item.doneButton);
             });
         }
 
@@ -241,11 +303,16 @@
 
         if (progress) {
             progress.update(collection.items.filter(isReleased).map(itemKey));
+            progress.element.classList.toggle("is-complete", everythingDone());
         }
 
-        count.textContent = "Showing " + visible.length + " of " + collection.items.length;
+        const soon = visible.filter(function (item) { return !isReleased(item); }).length;
+        count.textContent = "Showing " + visible.length + " of " + collection.items.length +
+            (soon ? " · " + soon + " coming soon" : "");
         emptyMessage.hidden = visible.length > 0;
-        emptyMessage.textContent = favoritesOnly && !query && !activeGroup &&
+        const hiding = hideDone && hideDone.getAttribute("aria-pressed") === "true";
+        clearButton.hidden = !(query || activeGroup || favoritesOnly || hiding);
+        emptyText.textContent = favoritesOnly && !query && !activeGroup &&
             !collection.items.some(function (item) { return store.favorites.has(itemKey(item)); })
             ? "No favorites yet. Select the ☆ on a card to save it."
             : "Nothing matches. Try a different search or filter.";
@@ -372,10 +439,10 @@
     }
 
     favoriteButton.addEventListener("click", function () {
-        toggleFavorite(current);
+        toggleFavorite(current, favoriteButton);
     });
     doneButton.addEventListener("click", function () {
-        toggleDone(current);
+        toggleDone(current, doneButton);
     });
 
     dialog.addEventListener("keydown", function (event) {

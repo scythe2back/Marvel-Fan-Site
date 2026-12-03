@@ -154,6 +154,11 @@ h3 {
     width: auto;
     height: 40px;
     border-radius: 4px;
+    transition: transform 0.25s;
+}
+
+.logo:hover img {
+    transform: scale(1.06) rotate(-1.5deg);
 }
 
 .site-nav {
@@ -169,11 +174,12 @@ h3 {
     font-size: 1.3rem;
     letter-spacing: 0.06em;
     text-decoration: none;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, transform 0.2s;
 }
 
 .site-nav a:hover {
     background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
 }
 
 .site-nav a[aria-current="page"] {
@@ -232,6 +238,12 @@ main {
     margin-top: 8px;
     background: var(--red);
     border-radius: 2px;
+    transition: width 0.6s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The underline grows as the section scrolls into view. */
+.reveal:not(.is-visible) h2::after {
+    width: 0;
 }
 
 .panel > :first-child {
@@ -476,8 +488,19 @@ main {
 }
 
 .founders figure {
+    position: relative;
     margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
     text-align: center;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.founders figure:hover {
+    transform: translateY(-4px);
+    border-color: var(--red);
+    box-shadow: 0 12px 28px rgba(217, 24, 31, 0.28);
 }
 
 .founders img {
@@ -486,22 +509,53 @@ main {
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: top;
-    border-radius: 10px;
+    filter: grayscale(0.55);
+    transition: filter 0.35s, transform 0.5s;
+}
+
+.founders figure:hover img {
+    filter: none;
+    transform: scale(1.04);
 }
 
 .founders figcaption {
-    margin-top: 8px;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 46px 12px 12px;
+    background: linear-gradient(transparent, rgba(7, 7, 13, 0.96) 60%);
     font-family: var(--font-display);
-    font-size: 1.4rem;
+    font-size: 1.5rem;
     letter-spacing: 0.05em;
+    line-height: 1.1;
+    text-shadow: 0 1px 4px #000;
 }
 
+.founders figcaption span {
+    display: block;
+    margin-top: 4px;
+    color: #d8d8e4;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    letter-spacing: 0;
+    line-height: 1.35;
+}
+
+/* The map is bright, so it is toned down to fit the page and restored on hover. */
 .map {
     display: block;
     width: 100%;
     height: 420px;
     border: 0;
     border-radius: 10px;
+    filter: invert(0.9) hue-rotate(180deg) saturate(0.7) brightness(0.95) contrast(0.95);
+    transition: filter 0.4s;
+}
+
+.map:hover,
+.map:focus-visible {
+    filter: none;
 }
 
 .link-list {
@@ -595,7 +649,7 @@ main {
 
 .card:hover,
 .card:focus-within {
-    transform: translateY(-5px);
+    transform: translateY(-5px) perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     border-color: var(--red);
     box-shadow: 0 12px 28px rgba(237, 29, 36, 0.28);
 }
@@ -624,6 +678,16 @@ main {
     aspect-ratio: 2 / 3;
     object-fit: cover;
     background: #000;
+}
+
+/* A soft shimmer stands in for a picture that is still loading. */
+.card-image:not(.is-loaded) {
+    background: linear-gradient(100deg, #0b0b13 30%, #1d1d2b 50%, #0b0b13 70%) 0 0 / 250% 100%;
+    animation: shimmer 1.4s linear infinite;
+}
+
+.card-image.is-loaded {
+    animation: image-in 0.5s both;
 }
 
 .avatar .card-image {
@@ -713,6 +777,14 @@ main {
     border-color: var(--gold);
 }
 
+.favorite:hover {
+    border-color: var(--gold);
+}
+
+.favorite.is-popping {
+    animation: star-pop 0.5s;
+}
+
 .done-toggle {
     padding: 10px 12px;
     background: rgba(255, 255, 255, 0.05);
@@ -732,6 +804,10 @@ main {
 .done-toggle[aria-pressed="true"] {
     background: #16683a;
     color: #fff;
+}
+
+.done-toggle.is-popping {
+    animation: star-pop 0.45s;
 }
 
 .done-toggle:disabled {
@@ -772,12 +848,18 @@ main {
 }
 
 .progress progress::-webkit-progress-value {
-    background: #2fbf6b;
+    background: linear-gradient(90deg, #1f9d55, #5be68f);
     border-radius: 999px;
+    transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .progress progress::-moz-progress-bar {
-    background: #2fbf6b;
+    background: linear-gradient(90deg, #1f9d55, #5be68f);
+}
+
+/* A glow once everything is done. */
+.progress.is-complete progress {
+    box-shadow: 0 0 14px rgba(91, 230, 143, 0.7);
 }
 
 /* ---------- Watch order ---------- */
@@ -1260,5 +1342,342 @@ main {
     *::before,
     *::after {
         transition: none !important;
+    }
+}
+
+/* ---------- Polish: motion, feedback and small details ---------- */
+
+:root {
+    --spark: #ffd23f;
+}
+
+/* How far down the page you are, along the bottom edge of the header. */
+.scroll-progress {
+    position: fixed;
+    top: calc(var(--header-height) - 3px);
+    left: 0;
+    z-index: 21;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), #fff);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+}
+
+.button:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.chip:hover {
+    transform: translateY(-1px);
+}
+
+.button:active,
+.chip:active,
+.favorite:active,
+.done-toggle:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+/* Page titles get one sweep of light when the page opens. */
+.page-heading h1 {
+    background:
+        linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 150% 0 / 250% 100% no-repeat,
+        linear-gradient(#fff, #fff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: heading-sweep 1.4s 0.3s ease-out;
+}
+
+/* Shine on a card that follows the pointer (see js/core/delight.js). */
+@media (hover: hover) {
+    .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.2), transparent 55%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+    }
+
+    .card:hover::before {
+        opacity: 1;
+    }
+}
+
+/* Notices */
+.toasts {
+    position: fixed;
+    inset: auto;
+    bottom: 22px;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+    color: inherit;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.toast {
+    margin: 0;
+    padding: 10px 20px;
+    background: var(--surface-solid);
+    border: 1px solid var(--red);
+    border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: center;
+    animation: toast-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.toast.is-big {
+    padding: 12px 26px;
+    border-color: var(--gold);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+}
+
+.toast.is-leaving {
+    animation: toast-out 0.3s both;
+}
+
+/* Sparks */
+.spark {
+    position: fixed;
+    z-index: 70;
+    width: 7px;
+    height: 7px;
+    margin: -3px 0 0 -3px;
+    background: var(--spark);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--spark);
+    pointer-events: none;
+    animation: spark-fly 0.7s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+/* Friendly empty states */
+.empty-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.empty-message p {
+    margin: 0;
+}
+
+.empty-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.empty-icon {
+    width: 64px;
+    height: 64px;
+    color: var(--muted);
+    animation: float 3.5s ease-in-out infinite;
+}
+
+/* Counts on the Home page */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 0 0 28px;
+    padding: 0;
+    list-style: none;
+}
+
+.stats li {
+    padding: 14px 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-align: center;
+}
+
+.stats strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 400;
+    line-height: 1;
+}
+
+.stats span {
+    color: var(--muted);
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.welcome {
+    margin: 22px auto 0;
+    max-width: 52ch;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.hero .welcome {
+    margin: 22px auto 0;
+}
+
+/* Watch order */
+.next-up button {
+    margin-left: 10px;
+    padding: 2px 12px;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.next-up button:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.timeline-item.is-flash {
+    animation: row-flash 1.4s ease-out;
+}
+
+/* The pop-up opens with a little movement */
+.details[open] {
+    animation: details-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.details[open]::backdrop {
+    backdrop-filter: blur(3px);
+    animation: fade-in 0.28s;
+}
+
+/* 404 */
+.not-found .code {
+    animation: float 4s ease-in-out infinite;
+}
+
+.quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.footer-note {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+}
+
+@keyframes shimmer {
+    to { background-position: -250% 0; }
+}
+
+@keyframes image-in {
+    from { opacity: 0; transform: scale(1.04); }
+}
+
+@keyframes star-pop {
+    30% { transform: scale(1.35) rotate(-12deg); }
+    60% { transform: scale(0.9) rotate(6deg); }
+}
+
+@keyframes spark-fly {
+    from { opacity: 1; transform: translate(0, 0) scale(1); }
+    to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.92); }
+}
+
+@keyframes toast-out {
+    to { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes details-in {
+    from { opacity: 0; transform: translateY(18px) scale(0.97); }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+}
+
+@keyframes heading-sweep {
+    to { background-position: -50% 0, 0 0; }
+}
+
+@keyframes float {
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes row-flash {
+    0%, 60% { box-shadow: 0 0 0 3px var(--gold), 0 0 28px var(--gold); }
+}
+
+@media (max-width: 760px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .founders figcaption {
+        font-size: 1.3rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scroll-progress,
+    .spark {
+        display: none;
+    }
+
+    .card-image:not(.is-loaded),
+    .card-image.is-loaded,
+    .page-heading h1,
+    .toast,
+    .toast.is-leaving,
+    .empty-icon,
+    .not-found .code,
+    .favorite.is-popping,
+    .done-toggle.is-popping,
+    .timeline-item.is-flash,
+    .details[open],
+    .details[open]::backdrop {
+        animation: none;
+    }
+
+    .page-heading h1 {
+        background: none;
+        color: var(--text);
+    }
+
+    .founders figure:hover,
+    .founders figure:hover img,
+    .button:hover:not(:disabled),
+    .chip:hover,
+    .logo:hover img,
+    .site-nav a:hover {
+        transform: none;
     }
 }
