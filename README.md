@@ -20,7 +20,10 @@ A fan-made guide to Marvel comics, series, movies and characters, built with pla
 - Home: a character of the day, with "Show another"
 - Characters: a "Which hero are you?" quiz banner, and in each pop-up an "Often seen with" row and a "Compare with" box that lists the titles two characters share
 - Movie and series pop-ups list the characters in them, each linking to their profile
-- Watch order: a marathon planner that estimates your finish date at a pace you choose, and a "Jump to it" button for the next title
+- Fan Zone: a passport booklet (a cover that swings open, pages that turn, a data page, hand-stamped visa pages, a records page, sixteen stamps that thump in when earned, and each page can be saved as a picture or all pages as a .zip, with a credit line), a tier list, "Who would win?", "Guess the hero" and a marathon builder with one-tap groups
+- Star ratings in each comic, movie and series pop-up
+- A Stan Lee cameo hidden on each of eight pages
+- Watch order: a marathon planner (start date, days, titles per day, calendar file) and a "Jump to it" button for the next title
 - Small touches: a celebration when you finish a whole list, loading shimmer, a pop-up entrance, press `/` to search and friendly empty states (all switched off for reduced motion)
 - Custom 404 page
 - Compressed WebP images and a video poster
@@ -44,7 +47,7 @@ The site is hosted on Vercel. Push to the `main` branch to publish it.
 
 ```
 index.html, comics.html, series.html, movies.html, characters.html, watch-order.html,
-credits.html, 404.html
+fan-zone.html, credits.html, 404.html
 css/
   style.css         shared styles
   doomsday.css      Doomsday takeover theme and reveal
@@ -52,12 +55,16 @@ js/
   core/
     main.js         menu, scroll effects, footer (every page)
     delight.js      notices and sparks for finished lists, "/" search shortcut
-    store.js        saved favorites and progress
+    extras.js       Stan Lee cameos (every page)
+  vendor/
+    html2canvas.min.js   turns the passport pages into the downloadable image (MIT license)
+    store.js        saved favorites, progress and ratings
   pages/
     gallery.js      cards, search, filters, favorites, pop-up
     timeline.js     watch order page
     quiz.js         the "Which hero are you?" quiz
     daily.js        home page character of the day
+    fanzone.js      the Fan Zone page
   data/             one data file per list, plus the story order
   doomsday/
     theme.js        switches the Doomsday theme on and off by date (every page)

@@ -330,8 +330,34 @@
     const costarList = el("ul", {});
     const costars = el("div", { className: "details-costars" }, costarHeading, costarList);
 
+    // Comics, movies and series: your own star rating.
+    const ratingText = el("span", { className: "rating-text" });
+    const ratingStars = [1, 2, 3, 4, 5].map(function (stars) {
+        const star = el("button", { type: "button", textContent: "★" });
+        star.setAttribute("aria-label", stars + (stars === 1 ? " star" : " stars"));
+        star.addEventListener("click", function () {
+            const same = store.ratings.get(itemKey(current)) === stars;
+            store.ratings.set(itemKey(current), same ? 0 : stars);
+            paintRating();
+        });
+        return star;
+    });
+    const rating = el("div", { className: "details-rating" },
+        el("h3", { textContent: "Your rating" }),
+        el("div", { className: "rating-row" }, el("div", { className: "stars" }, ...ratingStars), ratingText));
+
+    function paintRating() {
+        const value = store.ratings.get(itemKey(current));
+        ratingStars.forEach(function (star, index) {
+            star.classList.toggle("on", index < value);
+            star.setAttribute("aria-pressed", String(index < value));
+        });
+        ratingText.textContent = value ? value + " of 5. Select the same star again to clear it." : "Not rated yet";
+    }
+
     // Characters only: pick someone else and see which titles they share.
-    const compareSelect = el("select", { "aria-label": "Compare with another character" });
+    const compareSelect = el("select", {});
+    compareSelect.setAttribute("aria-label", "Compare with another character");
     const compareResult = el("div", { className: "compare-result" });
     compareResult.setAttribute("aria-live", "polite");
     const compare = el("details", { className: "details-compare" },
@@ -346,7 +372,7 @@
     }
     const body = el("div", { className: "details-body" },
         media,
-        el("div", {}, heading, meta, text, appearances, costars, compare,
+        el("div", {}, heading, meta, text, appearances, costars, compare, rating,
             el("div", { className: "details-actions" }, link, doneLabel && doneButton, favoriteButton))
     );
 
@@ -586,6 +612,8 @@
     function show(item) {
         current = item;
         compare.hidden = collection.name !== "characters";
+        rating.hidden = collection.name === "characters" || !isReleased(item);
+        paintRating();
         compare.open = false;
         compareSelect.value = "";
         compareResult.replaceChildren();

@@ -6,6 +6,7 @@
 html.doom {
     --red: #12803c;
     --red-dark: #0d632e;
+    --red-rgb: 18, 128, 60;
     --bg: #020a05;
     --surface: rgba(7, 28, 16, 0.86);
     --surface-solid: #0a1a11;

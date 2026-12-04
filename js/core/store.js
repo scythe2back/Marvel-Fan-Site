@@ -70,9 +70,49 @@
         String(now.getDate()).padStart(2, "0")
     ].join("-");
 
+    // Small saved values (JSON) for the extras: ratings, tiers, passport and so on.
+    function read(key, fallback) {
+        try {
+            const value = JSON.parse(localStorage.getItem(key));
+            return value === null || value === undefined ? fallback : value;
+        } catch (error) {
+            return fallback;
+        }
+    }
+
+    function write(key, value) {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch (error) {
+            // The change then lasts only until the page closes.
+        }
+    }
+
+    // Star ratings from 1 to 5, kept as { "movies:iron-man": 4 }.
+    const ratings = {
+        get: function (key) {
+            return Number(read("marvel-ratings", {})[key]) || 0;
+        },
+        set: function (key, stars) {
+            const all = read("marvel-ratings", {});
+            if (stars) {
+                all[key] = stars;
+            } else {
+                delete all[key];
+            }
+            write("marvel-ratings", all);
+        },
+        all: function () {
+            return read("marvel-ratings", {});
+        }
+    };
+
     window.Store = {
         favorites: createList("marvel-favorites"),
         done: createList("marvel-done"),
+        read: read,
+        write: write,
+        ratings: ratings,
         createProgress: createProgress,
         // The Doomsday preview treats the film as released (see js/doomsday/theme.js).
         today: window.DOOMSDAY && window.DOOMSDAY.preview && today < "2026-12-18" ? "2026-12-18" : today

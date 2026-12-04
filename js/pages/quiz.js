@@ -210,6 +210,12 @@
             return item.id === id;
         });
 
+        try {
+            localStorage.setItem("marvel-quiz", JSON.stringify({ id: person.id, title: person.title }));
+        } catch (error) {
+            // The passport then shows no quiz result.
+        }
+
         const ranked = Object.keys(TRAITS).sort(function (a, b) {
             return (scores[b] || 0) - (scores[a] || 0);
         });
