@@ -123,7 +123,10 @@
         medal: '<circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-3 5 3-1.5-7.5"/>',
         share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/>',
         archive: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
-        crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>'
+        crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+        initiate: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>',
+        keeper: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M12 1.8v2.4M12 19.8v2.4M4.5 4.5l1.7 1.7M17.8 17.8l1.7 1.7"/>',
+        supreme: '<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.6-.8z"/><circle cx="12" cy="12" r="2"/>'
     };
 
     function iconSvg(id) {
@@ -156,7 +159,10 @@
         pro: { shape: "rect", ink: "#3a3a8f", top: "PRO CRITIC", sub: "CONNOISSEUR" },
         influencer: { shape: "octagon", ink: "#d6246e", top: "SHARED", sub: "INFLUENCER" },
         archivist: { shape: "arrival", ink: "#6b4a2f", top: "FILED", sub: "ARCHIVIST" },
-        grand: { shape: "seal", ink: "#9a7a0a", ring: "GRAND MASTER ★ EVERY STAMP ★ ", top: "COMPLETE", sub: "GRAND MASTER" }
+        grand: { shape: "seal", ink: "#9a7a0a", ring: "GRAND MASTER ★ EVERY STAMP ★ ", top: "COMPLETE", sub: "GRAND MASTER" },
+        initiate: { shape: "hex", ink: "#b45f06", top: "WARDS HOLD", sub: "INITIATE" },
+        keeper: { shape: "circle", ink: "#b45f06", top: "FIVE RUNES GATHERED", bottom: "VISHANTI", sub: "EYE KEEPER" },
+        supreme: { shape: "seal", ink: "#b45f06", ring: "SORCERER SUPREME ✦ SANCTUM SANCTORUM ✦ ", top: "BY THE EYE", sub: "SORCERER SUPREME" }
     };
 
     function polygonPoints(sides, radius, offset) {
@@ -368,6 +374,15 @@
             id: "doomsday", name: "Doomsday Day-One", done: doomEarned,
             how: "Open your passport during the Doomsday event, December 18 to January 1. Once you have it, it is yours to keep."
         } : null;
+        // The Sanctum: three stamps that live on their own page of the passport.
+        const sanctum = Object.assign({ quiz: false, opened: false, supreme: false }, store.read("marvel-sanctum", {}));
+        const runes = store.read("marvel-runes", []).length;
+        const sanctumStamps = [
+            { id: "initiate", name: "Initiate", done: Boolean(sanctum.quiz), how: "Pass the Trial of Knowledge in the Sanctum Sanctorum." },
+            { id: "keeper", name: "Eye Keeper", done: runes >= 5, how: "Find all five runes of the Vishanti (" + runes + " of 5 so far)." },
+            { id: "supreme", name: "Sorcerer Supreme", done: Boolean(sanctum.supreme), how: "Break the Time Stone loop inside the Sanctum." }
+        ];
+        const sanctumXp = (sanctumStamps[0].done ? 40 : 0) + (sanctumStamps[1].done ? 40 : 0) + (sanctumStamps[2].done ? 120 : 0);
         // XP: each area has its own value, and some are capped so no single activity can carry the whole rank.
         const stampXp = stamps.reduce(function (sum, stamp) { return sum + (stamp.done ? (stamp.id === "grand" ? 200 : 30) : 0); }, 0) + (doomEarned ? 30 : 0);
         const everShared = typeof shared === "object" ? Object.keys(shared).some(function (key) { return shared[key]; }) : Boolean(shared);
@@ -380,13 +395,14 @@
             ["Cameos", cameos * 25, total * 25],
             ["Regular visits", Math.min(days * 5, 100), 100],
             ["Stamps", stampXp, (stamps.length - 1) * 30 + 230],
+            ["Sanctum", sanctumXp, 200],
             ["Passport", (saved.name ? 10 : 0) + (saved.photo ? 10 : 0) + (saved.country ? 10 : 0) + (everShared ? 20 : 0) + (store.read("marvel-saved", false) ? 20 : 0), 70]
         ];
         const xp = xpRows.reduce(function (sum, row) { return sum + row[1]; }, 0);
         let rank = 0;
         RANKS.forEach(function (row, index) { if (xp >= row[1]) { rank = index; } });
         return {
-            doomStamp: doomStamp, xp: xp, xpRows: xpRows,
+            doomStamp: doomStamp, xp: xp, xpRows: xpRows, sanctumStamps: sanctumStamps, sorcerer: sanctumStamps[2].done,
             watched: watched, read: read, favourites: favourites, rated: rated, quiz: quiz, stamps: stamps, rank: rank,
             cameos: cameos, cameoTotal: total, tiers: tiers, guessBest: guess.best, picks: picks, marathon: marathon
         };
@@ -587,6 +603,11 @@
         if (HAS_DOOM_PAGE) {
             PLAN.push({ name: "Doomsday page", make: function (s, h, i) { return doomPage(s, i); } });
         }
+        // The Sanctum page appears once the first of its stamps is earned.
+        const HAS_SANCTUM_PAGE = gather().sanctumStamps.some(function (stamp) { return stamp.done; });
+        if (HAS_SANCTUM_PAGE) {
+            PLAN.push({ name: "Sanctum page", make: function (s, h, i) { return sanctumPage(s, i); } });
+        }
         PLAN.push({ name: "Service record", make: function (s) { return servicePage(s); } });
         PLAN.push({ name: "Records", make: function (s) { return recordsPage(s); } });
         if (PLAN.length % 2 === 1) {
@@ -775,7 +796,7 @@
 
         // Selecting the rank shows the whole ladder.
         function rankField(name, stats, interactive) {
-            const box = field("Rank", name);
+            const box = field(stats.sorcerer ? "Rank · Sorcerer Supreme" : "Rank", name);
             box.dataset.rank = "1";
             if (interactive) {
                 const show = function () {
@@ -861,6 +882,40 @@
                 el("span", { className: "pp-rule r1" }), el("span", { className: "pp-rule r2" }), el("span", { className: "pp-rule r3" }));
             stats.stamps.slice(pageIndex * 4, pageIndex * 4 + 4).forEach(function (stamp, index) {
                 const spot = SPOTS[pageIndex % SPOTS.length][index];
+                const wrap = el(interactive ? "button" : "div", { className: "pp-stamp" + (stamp.done ? " is-earned" : "") });
+                wrap.style.left = spot[0] + "%";
+                wrap.style.top = spot[1] + "%";
+                wrap.style.width = spot[2] + "%";
+                wrap.style.setProperty("--tilt", spot[3] + "deg");
+                wrap.dataset.stamp = stamp.id;
+                wrap.dataset.name = stamp.name;
+                wrap.innerHTML = stampSvg(stamp.id, stamp.done, earnedOn[stamp.id] || isoToday());
+                if (interactive) {
+                    wrap.type = "button";
+                    wrap.setAttribute("aria-label", stamp.name + (stamp.done ? ", earned. " : ", not earned yet. ") + stamp.how);
+                    wrap.addEventListener("click", function () {
+                        note.textContent = stamp.name + ": " + (stamp.done ? "earned. " : "") + stamp.how;
+                    });
+                }
+                page.append(wrap);
+            });
+            return page;
+        }
+
+        // The Sorcerer Supreme page: the stamps of the Sanctum.
+        function sanctumPage(stats, interactive) {
+            const page = el("div", { className: "pp-page pp-sanctum" },
+                guilloche("g1", printInk()), guilloche("g2", printInk()), watermark(),
+                el("span", { className: "pp-mandala", innerHTML: '<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="86" stroke-dasharray="3 5"/><circle cx="100" cy="100" r="70"/><path d="M100 14l22 56 58 6-44 38 14 58-50-32-50 32 14-58-44-38 58-6z"/><circle cx="100" cy="100" r="22"/></svg>' }),
+                el("div", { className: "pp-top" },
+                    el("span", { className: "pp-word", textContent: DOOM ? "Sanctum of Doom" : "Sanctum Sanctorum" }),
+                    el("span", { className: "pp-meta", textContent: "Page " + pageNo("Sanctum page") })),
+                el("p", { className: "pp-sanctum-line", textContent: DOOM
+                    ? (stats.sorcerer ? "Sorcerer Supreme, by Doom's leave." : "Doom lets you walk where the Sorcerer Supreme walked.")
+                    : (stats.sorcerer ? "Master of the Mystic Arts. Sorcerer Supreme." : "177A Bleecker Street. The path to Sorcerer Supreme is open.") }));
+            const spots = [[8, 22, 44, -6], [48, 31, 44, 7], [26, 62, 46, -4]];
+            stats.sanctumStamps.forEach(function (stamp, index) {
+                const spot = spots[index];
                 const wrap = el(interactive ? "button" : "div", { className: "pp-stamp" + (stamp.done ? " is-earned" : "") });
                 wrap.style.left = spot[0] + "%";
                 wrap.style.top = spot[1] + "%";
@@ -1152,7 +1207,7 @@
             setTier(cover, stats.rank);
 
             // Remember when each stamp was earned; new ones are celebrated once.
-            stats.stamps.forEach(function (stamp) {
+            stats.stamps.concat(stats.sanctumStamps).forEach(function (stamp) {
                 if (stamp.done && !earnedOn[stamp.id]) {
                     earnedOn[stamp.id] = isoToday();
                     store.write("marvel-stamps", earnedOn);
@@ -1336,9 +1391,11 @@
                 return;
             }
             const first = gather().stamps.findIndex(function (s) { return s.id === names[0]; });
+            const sanctumFirst = first === -1 && names[0] !== "doomsday";
             const list = states();
             // Page number j in the booklet (0 is the data page) sits on the front of leaf j/2 when j is even, else on the back of the leaf before.
-            const page = names[0] === "doomsday" ? pageNo("Doomsday page") - 1 : Math.floor(first / 4) + 1;
+            const page = names[0] === "doomsday" ? pageNo("Doomsday page") - 1
+                : sanctumFirst ? pageNo("Sanctum page") - 1 : Math.floor(first / 4) + 1;
             const wanted = page % 2 === 0 ? { s: page / 2, side: "R" } : { s: (page + 1) / 2, side: "L" };
             const target = list.findIndex(function (state) {
                 return state.s === wanted.s && (wide.matches || state.side === wanted.side);

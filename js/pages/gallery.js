@@ -611,6 +611,8 @@
 
     function show(item) {
         current = item;
+        // Lets other scripts know which title the pop-up is showing, however it was opened.
+        dialog.dataset.id = item.id;
         compare.hidden = collection.name !== "characters";
         rating.hidden = collection.name === "characters" || !isReleased(item);
         paintRating();

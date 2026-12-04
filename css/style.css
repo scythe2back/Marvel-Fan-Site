@@ -3112,6 +3112,61 @@ main {
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 0 18px rgba(242, 201, 76, 0.45);
 }
 
+/* The Sorcerer Supreme page */
+.pp-sanctum {
+    background:
+        var(--paper-grain),
+        radial-gradient(ellipse at 50% 38%, rgba(255, 170, 60, 0.22), rgba(255, 170, 60, 0) 62%),
+        linear-gradient(180deg, #f3e1bd, #e6c98f);
+}
+
+.pp-mandala {
+    position: absolute;
+    top: 22%;
+    left: 8%;
+    width: 84%;
+    color: #b45f06;
+    opacity: 0.22;
+    pointer-events: none;
+}
+
+.pp-mandala svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.pp-sanctum-line {
+    position: relative;
+    margin: calc(var(--u) * 2) 0 0;
+    color: #5a3205;
+    font-size: max(10px, calc(var(--u) * 2.8));
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.is-doom .pp-sanctum-line {
+    color: #9dc7ae;
+}
+
+.is-doom .pp-mandala {
+    color: #3de673;
+    opacity: 0.18;
+}
+
+.sanctum-hint {
+    margin: 18px 0 0;
+    color: var(--muted, #8a8a98);
+    font-size: 0.72rem;
+    font-style: italic;
+    opacity: 0.55;
+}
+
+.rune {
+    border: 0;
+    box-shadow: 0 0 10px rgba(255, 179, 71, 0.7);
+}
+
 .pp-faces {
     position: relative;
     display: flex;
