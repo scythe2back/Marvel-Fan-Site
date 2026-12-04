@@ -53,10 +53,9 @@
 
         const actions = el("div", "daily-actions");
         actions.append(link, another);
-        const text = el("div");
-        text.append(el("h3", "", person.title), el("p", "daily-meta", person.meta),
-            el("p", "", person.description), actions);
-        body.replaceChildren(image, text);
+        const head = el("div", "daily-head");
+        head.append(el("h3", "", person.title), el("p", "daily-meta", person.meta));
+        body.replaceChildren(image, head, el("p", "daily-text", person.description), actions);
     }
 
     paint();

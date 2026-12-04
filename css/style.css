@@ -2084,9 +2084,19 @@ main {
 .daily-body {
     display: grid;
     grid-template-columns: 150px 1fr;
-    gap: 22px;
-    align-items: center;
+    grid-template-areas:
+        "pic head"
+        "pic text"
+        "pic acts";
+    grid-template-rows: auto auto 1fr;
+    column-gap: 22px;
+    align-items: start;
 }
+
+.daily-body img { grid-area: pic; }
+.daily-head { grid-area: head; }
+.daily-text { grid-area: text; margin: 0; }
+.daily-actions { grid-area: acts; align-self: start; }
 
 .daily-body img {
     width: 100%;
@@ -2127,8 +2137,36 @@ main {
     }
 
     .daily-body {
-        grid-template-columns: 100px 1fr;
-        gap: 14px;
+        grid-template-columns: 96px 1fr;
+        grid-template-areas:
+            "pic head"
+            "text text"
+            "acts acts";
+        grid-template-rows: auto;
+        column-gap: 14px;
+        row-gap: 12px;
+        align-items: center;
+    }
+
+    .daily-body h3 {
+        font-size: 1.6rem;
+    }
+
+    .daily-meta {
+        margin: 0;
+        font-size: 0.78rem;
+    }
+
+    .daily-actions {
+        margin-top: 0;
+        flex-wrap: nowrap;
+    }
+
+    .daily-actions .button {
+        flex: 1;
+        padding-inline: 10px;
+        text-align: center;
+        white-space: nowrap;
     }
 }
 
