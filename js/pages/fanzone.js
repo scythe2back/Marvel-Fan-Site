@@ -81,7 +81,14 @@
 
     // ================= Passport =================
 
-    const RANKS = [["Recruit", 0], ["Agent", 10], ["Defender", 25], ["Avenger", 40], ["Cosmic Guardian", 60]];
+    // During the Doomsday event the passport becomes Doctor Doom's Latverian diplomatic pass (see css/style.css, ".is-doom").
+    const DOOM = Boolean(window.DOOMSDAY && window.DOOMSDAY.themed);
+    // Doom's own emblem: on the passport's cover and pages and in the Doomsday stamps.
+    const DOOM_MARK = "assets/images/brand/doom-emblem.webp";
+    const DOOM_STAMP_URI = "data:image/png;base64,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";
+    const RANKS = DOOM
+        ? [["Subject", 0], ["Envoy", 10], ["Enforcer", 25], ["Royal Guard", 40], ["Doom's Chosen", 60]]
+        : [["Recruit", 0], ["Agent", 10], ["Defender", 25], ["Avenger", 40], ["Cosmic Guardian", 60]];
     const COLOURS = [["Red", "#b3121a"], ["Blue", "#1d4aa6"], ["Green", "#1a5c27"], ["Purple", "#5b2c96"], ["Gold", "#7a4f06"]];
 
     // One drawing for each badge (24 by 24, drawn with a line).
@@ -118,6 +125,7 @@
         match: { shape: "seal", ink: "#8a5a00", top: "HERO MATCHED", sub: "HERO MATCH" },
         eye: { shape: "octagon", ink: "#c25a00", top: "5 IN A ROW", sub: "SHARP EYE" },
         tier: { shape: "banner", ink: "#1d2a5c", top: "RANKED", sub: "TIER MASTER" },
+        doomsday: { shape: "seal", ink: "#12803c", ring: "DOOMSDAY ★ DAY ONE ★ LATVERIA ★ ", top: "DAY ONE", sub: "DOOMSDAY" },
         fighter: { shape: "shield", ink: "#7a1d6b", top: "FACE-OFF", sub: "FIGHTER" },
         planner: { shape: "ticket", ink: "#0b6b4f", top: "SCHEDULED", sub: "PLANNER" },
         builder: { shape: "circle", ink: "#3b3b8f", top: "MARATHON BUILDER", bottom: "ORDER KEPT", sub: "BUILDER" },
@@ -125,7 +133,7 @@
         photo: { shape: "rect", ink: "#8a1f4d", top: "ID CHECKED", sub: "PHOTO ID" },
         scholar: { shape: "arrival", ink: "#5a3d0a", top: "ENROLLED", sub: "SCHOLAR" },
         avenger: { shape: "octagon", ink: "#1f6fb3", top: "ASSEMBLED", sub: "AVENGER" },
-        doom: { shape: "oval", ink: "#1b6b3a", top: "CLEARED", sub: "DOOMSDAY" }
+        doom: { shape: "oval", ink: "#1b6b3a", top: "CLEARED", sub: "DOOM FAN" }
     };
 
     function polygonPoints(sides, radius, offset) {
@@ -149,7 +157,12 @@
         const spec = STAMPS[id];
         stampCounter += 1;
         const n = stampCounter;
-        const ink = earned ? spec.ink : "#5f5843";
+        const glow = function (hex) {
+            return "#" + hex.replace("#", "").match(/../g).map(function (part) {
+                return Math.round(parseInt(part, 16) + (255 - parseInt(part, 16)) * 0.5).toString(16).padStart(2, "0");
+            }).join("");
+        };
+        const ink = earned ? (DOOM ? glow(spec.ink) : spec.ink) : (DOOM ? "#8fa89a" : "#5f5843");
         const dash = earned ? "" : ' stroke-dasharray="7 6"';
         const line = function (width) {
             return ' fill="none" stroke="' + ink + '" stroke-width="' + width + '"' + (width > 2 ? dash : "") + ' stroke-linejoin="round"';
@@ -159,6 +172,11 @@
                 size + '" letter-spacing="' + (spacing === undefined ? 1.2 : spacing) + '" fill="' + ink + '">' + words + "</text>";
         };
         const icon = function (x, y, scale) {
+            if (id === "doomsday" || id === "doom") {
+                const side = 26 * scale;
+                return '<image href="' + DOOM_STAMP_URI + '" x="' + (x - side / 2) + '" y="' + (y - side / 2) + '" width="' + side + '" height="' + side + '"' +
+                    (earned ? "" : ' filter="url(#gray' + n + ')" opacity="0.55"') + "/>";
+            }
             return '<g transform="translate(' + (x - 12 * scale) + " " + (y - 12 * scale) + ") scale(" + scale +
                 ')" fill="none" stroke="' + ink + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[id] + "</g>";
         };
@@ -221,13 +239,14 @@
                 '<circle cx="80" cy="80" r="38"' + line(1) + "/>" + icon(80, 70, 1.2) + (earned ? text(80, 100, 9, date, 1.2) : "");
         }
 
+        const grayscale = earned ? "" : '<defs><filter id="gray' + n + '"><feColorMatrix type="saturate" values="0"/></filter></defs>';
         const filter = earned
             ? '<defs><filter id="ink' + n + '" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="' +
                 (n % 9 + 1) + '" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.5" result="mask"/>' +
                 '<feComposite in="SourceGraphic" in2="mask" operator="in"/></filter></defs>'
             : "";
         return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="' + spec.sub + (earned ? " stamp" : " stamp, not earned yet") + '">' +
-            filter + "<g" + (earned ? ' filter="url(#ink' + n + ')" opacity="0.92"' : ' opacity="0.9"') + ">" + body + "</g></svg>";
+            filter + grayscale + "<g" + (earned ? ' filter="url(#ink' + n + ')" opacity="0.92"' : ' opacity="0.9"') + ">" + body + "</g></svg>";
     }
 
     function isoToday() {
@@ -292,14 +311,27 @@
             { id: "photo", name: "Photo ID", done: hasPhoto, how: "Add your own photo to the passport by selecting the picture on the data page." },
             { id: "scholar", name: "Scholar", done: read >= lists.comics.items.length, how: "Mark every landmark comic as read (" + read + " of " + lists.comics.items.length + " so far)." },
             { id: "avenger", name: "Avenger", done: watched >= 40, how: "Watch 40 titles (" + watched + " so far)." },
-            { id: "doom", name: "Doomsday ready", done: store.favorites.has("characters:doctor-doom"), how: "Save Doctor Doom as a favorite on the Characters page." }
+            { id: "doom", name: "Doom fan", done: store.favorites.has("characters:doctor-doom"), how: "Save Doctor Doom as a favorite on the Characters page." }
         ];
         let rank = 0;
         RANKS.forEach(function (row, index) { if (watched >= row[1]) { rank = index; } });
+        // A stamp that can only be earned while Doomsday is on. Once earned it stays for good.
+        const doomEarned = Boolean(store.read("marvel-stamps", {}).doomsday);
+        const doomStamp = DOOM || doomEarned ? {
+            id: "doomsday", name: "Doomsday Day-One", done: doomEarned,
+            how: "Open your passport during the Doomsday event, December 18 to January 1. Once you have it, it is yours to keep."
+        } : null;
         return {
+            doomStamp: doomStamp,
             watched: watched, read: read, favourites: favourites, rated: rated, quiz: quiz, stamps: stamps, rank: rank,
             cameos: cameos, cameoTotal: total, tiers: tiers, guessBest: guess.best, picks: picks, marathon: marathon
         };
+    }
+
+    // How many stamps are earned, counting the limited Doomsday one when there is one.
+    function stampCounts(stats) {
+        const all = stats.doomStamp ? stats.stamps.concat([stats.doomStamp]) : stats.stamps;
+        return { earned: all.filter(function (s) { return s.done; }).length, total: all.length };
     }
 
     // The two machine-readable lines at the bottom of the identity page. The second starts with the passport number.
@@ -307,10 +339,11 @@
         const clean = function (text) { return text.toUpperCase().replace(/[^A-Z0-9]+/g, "<"); };
         const pad = function (text) { return (text + "<".repeat(44)).slice(0, 44); };
         const ymd = function (iso) { return iso.slice(2).replace(/-/g, ""); };
-        const earned = stats.stamps.filter(function (s) { return s.done; }).length;
+        const earned = stampCounts(stats).earned;
+        const code = DOOM ? "LAT" : "MRV";
         return [
-            pad("P<MRV" + clean(name || "FAN") + "<<" + clean(rankName)),
-            pad(number + "<MRV" + ymd(issued) + "<" + ymd(expiry) + "<S" + earned + "<<")
+            pad("P<" + code + clean(name || "FAN") + "<<" + clean(rankName)),
+            pad(number + "<" + code + ymd(issued) + "<" + ymd(expiry) + "<S" + earned + "<<")
         ];
     }
 
@@ -318,7 +351,7 @@
     function passportNumber(name, issued) {
         let hash = 7;
         (name + issued).split("").forEach(function (letter) { hash = (hash * 31 + letter.charCodeAt(0)) % 900000; });
-        return "MV" + String(hash + 100000);
+        return (DOOM ? "LV" : "MV") + String(hash + 100000);
     }
 
     // ---- Textures: small SVG pictures give the paper a grain and the cover a leather feel ----
@@ -479,9 +512,23 @@
         const profile = Object.assign({ name: "", hero: "", colour: 0, issued: "", photo: "", country: "" }, store.read("marvel-passport", {}));
         const earnedOn = store.read("marvel-stamps", {});
         const wide = window.matchMedia("(min-width: 761px)");
-        // Four stamps to a visa page; the booklet gets one leaf (two pages) for every two visa pages.
+        // Four stamps to a visa page. The Doomsday page is added while the event runs (or once its stamp is earned),
+        // and a notes page keeps the pages in pairs, two to a leaf.
         const VISA_PAGES = Math.ceil(gather().stamps.length / 4);
-        const LEAVES = Math.ceil((VISA_PAGES + 2) / 2);
+        const HAS_DOOM_PAGE = DOOM || Boolean(earnedOn.doomsday);
+        const PLAN = [{ name: "Data page", make: function (s, h, i) { return identityPage(s, h, i); } }];
+        for (let k = 0; k < VISA_PAGES; k += 1) {
+            PLAN.push({ name: "Visas, page " + (k + 1), make: function (s, h, i) { return visaPage(s, k, i); } });
+        }
+        if (HAS_DOOM_PAGE) {
+            PLAN.push({ name: "Doomsday page", make: function (s, h, i) { return doomPage(s, i); } });
+        }
+        PLAN.push({ name: "Records", make: function (s) { return recordsPage(s); } });
+        if (PLAN.length % 2 === 1) {
+            PLAN.push({ name: "Notes", make: function () { return notesPage(); } });
+        }
+        const LEAVES = Math.ceil(PLAN.length / 2);
+        const pageNo = function (name) { return PLAN.findIndex(function (page) { return page.name === name; }) + 1; };
         let pos = 0; // Where we are in the booklet; see states().
         let celebrate = [];
         let closing = 0;
@@ -496,7 +543,9 @@
             save();
         }
 
-        const inkColour = function () { return COLOURS[profile.colour][1]; };
+        const inkColour = function () { return DOOM ? "#12803c" : COLOURS[profile.colour][1]; };
+        // The colour of the fine printed patterns: bright on Doom's dark pages.
+        const printInk = function () { return DOOM ? "#46f08a" : inkColour(); };
 
         // Each state says how many leaves are turned (s from -1, closed, to 2) and, on a phone, which half is in view.
         function states() {
@@ -519,14 +568,63 @@
         function makeCover(flat) {
             const cover = el("div", { className: "pp-cover" + (flat ? " is-flat" : "") },
                 el("span", { className: "pp-cover-spine" }),
-                el("span", { className: "pp-cover-country pp-foil", textContent: "Earth-616" }),
-                el("span", { className: "pp-emblem", innerHTML: iconSvg("match") }),
+                DOOM ? el("span", { className: "pp-rivets" }) : null,
+                el("span", { className: "pp-cover-country pp-foil", textContent: DOOM ? "Kingdom of Latveria" : "Earth-616" }),
+                el("span", { className: "pp-emblem", innerHTML: DOOM ? '<img src="' + DOOM_MARK + '" alt="">' : iconSvg("match") }),
                 el("span", { className: "pp-cover-sub pp-foil", textContent: "Passport" }),
-                el("span", { className: "pp-cover-title pp-foil", textContent: "Marvel" }),
+                el("span", { className: "pp-cover-title pp-foil", textContent: DOOM ? "Doom" : "Marvel" }),
                 el("span", { className: "pp-chip", innerHTML: CHIP }),
-                el("span", { className: "pp-cover-small pp-foil", textContent: "Fan-made edition" }));
+                el("span", { className: "pp-cover-small pp-foil", textContent: DOOM ? "Doomsday edition" : "Fan-made edition" }));
             cover.style.setProperty("--ink", inkColour());
             return cover;
+        }
+
+        // A large, faint emblem behind the printing on a page.
+        function watermark() {
+            return el("span", { className: "pp-watermark", innerHTML: DOOM ? '<img src="' + DOOM_MARK + '" alt="">' : iconSvg("match") });
+        }
+
+        // The royal decree page: it holds the limited Day-One stamp.
+        function doomPage(stats, interactive) {
+            const stamp = stats.doomStamp;
+            const earned = Boolean(stamp && stamp.done);
+            const page = el("div", { className: "pp-page pp-doom-page" },
+                guilloche("g1", printInk()), guilloche("g2", printInk()), watermark(),
+                el("div", { className: "pp-top" },
+                    el("span", { className: "pp-word", textContent: "Royal decree" }),
+                    el("span", { className: "pp-meta", textContent: "Page " + pageNo("Doomsday page") })),
+                el("div", { className: "pp-decree" },
+                    el("p", { textContent: "By order of Doctor Victor von Doom, ruler of Latveria." }),
+                    el("p", { textContent: earned
+                        ? "The bearer of this pass stood witness on the first day of Doomsday, and is recorded in the annals of Castle Doom."
+                        : "Open this pass while Doomsday is on, and the royal seal will be pressed here. It is yours to keep." })));
+            const seal = el(interactive ? "button" : "div", { className: "pp-stamp pp-seal-big" + (earned ? " is-earned" : "") });
+            seal.dataset.stamp = "doomsday";
+            seal.dataset.name = "Doomsday Day-One";
+            seal.style.setProperty("--tilt", "-6deg");
+            seal.innerHTML = stampSvg("doomsday", earned, earnedOn.doomsday || isoToday());
+            if (interactive) {
+                seal.type = "button";
+                seal.setAttribute("aria-label", "Doomsday Day-One stamp" + (earned ? ", earned. It is yours to keep." : ", not earned yet. " + stamp.how));
+                seal.addEventListener("click", function () {
+                    note.textContent = "Doomsday Day-One: " + (earned ? "earned. It is yours to keep." : stamp.how);
+                });
+            }
+            page.append(seal, el("p", { className: "pp-decree-sign", textContent: "— Doom" }));
+            return page;
+        }
+
+        // A last page with ruled lines, as in a real passport.
+        function notesPage() {
+            return el("div", { className: "pp-page pp-notes" },
+                guilloche("g1", printInk()), watermark(),
+                el("div", { className: "pp-top" },
+                    el("span", { className: "pp-word", textContent: "Observations" }),
+                    el("span", { className: "pp-meta", textContent: "Page " + pageNo("Notes") })),
+                el("p", { className: "pp-empty", textContent: DOOM
+                    ? "This pass is a fan-made keepsake for the Doomsday event. It is not an official document."
+                    : "This passport is a fan-made keepsake. It is not an official document." }),
+                el("ul", { className: "pp-lines" }, ...Array.from({ length: 11 }, function () { return el("li"); })));
         }
 
         function backCover() {
@@ -608,10 +706,10 @@
             meter.firstChild.style.width = Math.round(into * 100) + "%";
             const number = passportNumber(profile.name, profile.issued);
             return el("div", { className: "pp-page pp-identity" },
-                guilloche("g1", inkColour()), guilloche("g2", inkColour()),
+                guilloche("g1", printInk()), guilloche("g2", printInk()),
                 el("div", { className: "pp-top" },
-                    el("span", { className: "pp-word", textContent: "Passport" }),
-                    el("span", { className: "pp-meta", textContent: "Type P · Code MRV" })),
+                    el("span", { className: "pp-word", textContent: DOOM ? "Diplomatic pass" : "Passport" }),
+                    el("span", { className: "pp-meta", textContent: DOOM ? "Type D · Code LAT" : "Type P · Code MRV" })),
                 el("div", { className: "pp-micro" }),
                 el("span", { className: "pp-laminate" }),
                 el("div", { className: "pp-body" },
@@ -619,7 +717,7 @@
                     el("div", { className: "pp-ghost" }, portraitImage(hero)),
                     el("div", { className: "pp-fields" },
                         field("Surname / Name", profile.name || "Fan"),
-                        field("Nationality", "Earth-616"),
+                        field("Nationality", DOOM ? "Latveria" : "Earth-616"),
                         field("Rank", rank[0]),
                         field("Favorite hero", hero.title))),
                 el("div", { className: "pp-row3" },
@@ -628,7 +726,7 @@
                     field("Passport no.", number)),
                 el("div", { className: "pp-row2" },
                     field("Place of issue", profile.country || "Not set yet"),
-                    field("Authority", "Fan Club Office")),
+                    field("Authority", DOOM ? "Castle Doom" : "Fan Club Office")),
                 el("div", { className: "pp-numbers" },
                     el("div", {}, el("b", { textContent: String(stats.watched) }), el("span", { textContent: "titles watched" })),
                     el("div", {}, el("b", { textContent: String(stats.read) }), el("span", { textContent: "comics read" })),
@@ -653,8 +751,8 @@
 
         function visaPage(stats, pageIndex, interactive) {
             const page = el("div", { className: "pp-page pp-visa" },
-                guilloche("g1", inkColour()), guilloche("g2", inkColour()),
-                el("span", { className: "pp-watermark", innerHTML: iconSvg("match") }),
+                guilloche("g1", printInk()), guilloche("g2", printInk()),
+                watermark(),
                 el("div", { className: "pp-top" },
                     el("span", { className: "pp-word", textContent: "Visas" }),
                     el("span", { className: "pp-meta", textContent: "Page " + (pageIndex + 2) })),
@@ -692,8 +790,8 @@
                 ["Titles in my marathon", String(stats.marathon)]
             ];
             const kids = [
-                guilloche("g1", inkColour()), guilloche("g2", inkColour()),
-                el("div", { className: "pp-top" }, el("span", { className: "pp-word", textContent: "Records" }), el("span", { className: "pp-meta", textContent: "Page " + (VISA_PAGES + 2) })),
+                guilloche("g1", printInk()), guilloche("g2", printInk()),
+                el("div", { className: "pp-top" }, el("span", { className: "pp-word", textContent: "Records" }), el("span", { className: "pp-meta", textContent: "Page " + pageNo("Records") })),
                 el("h5", { textContent: "Top rated" }),
                 top.length ? el("ol", { className: "pp-top5" }, ...top.map(function (row) {
                     return el("li", {}, el("span", { textContent: row.title }), el("em", { textContent: "★".repeat(row.stars) + "☆".repeat(5 - row.stars) }));
@@ -734,7 +832,7 @@
             leafNodes.push(leaf(i + 1, "l" + i));
         }
         const baseRight = el("div", { className: "pp-base" });
-        const book = el("div", { className: "pp-book" }, el("div", { className: "pp-block left" }), el("div", { className: "pp-block right" }),
+        const book = el("div", { className: "pp-book" + (DOOM ? " is-doom" : "") }, el("div", { className: "pp-block left" }), el("div", { className: "pp-block right" }),
             baseRight, ...leafNodes.slice().reverse());
         texturise(book);
         const slider = el("div", { className: "pp-slider" }, book);
@@ -891,11 +989,7 @@
             }
         });
 
-        const PAGE_NAMES = ["Cover", "Data page"];
-        for (let i = 1; i <= VISA_PAGES; i += 1) {
-            PAGE_NAMES.push("Visas, page " + i);
-        }
-        PAGE_NAMES.push("Records", "Back cover");
+        const PAGE_NAMES = ["Cover"].concat(PLAN.map(function (page) { return page.name; }), ["Back cover"]);
         const pageSelect = el("select", { id: "pp-page" }, ...PAGE_NAMES.map(function (name, index) {
             return el("option", { value: String(index), textContent: name });
         }));
@@ -905,6 +999,12 @@
         // Which pages can be seen in each state, so the others cannot be reached by keyboard.
 
         function paint(turned) {
+            // The Day-One stamp is pressed the first time the passport is opened while Doomsday is on.
+            if (DOOM && pos >= 1 && !earnedOn.doomsday) {
+                earnedOn.doomsday = isoToday();
+                store.write("marvel-stamps", earnedOn);
+                celebrate.push("doomsday");
+            }
             const stats = gather();
             const hero = heroFor(stats);
             const list = states();
@@ -921,18 +1021,16 @@
             });
 
             faces.cover.front.replaceChildren(cover);
-            faces.cover.back.replaceChildren(endpaper(["This passport belongs to", (profile.name || "Fan") + ", citizen of Earth-616. If found, please return it to the nearest comic shop."]));
-            // The pages in order: the data page, the visa pages, then the records. Two to a leaf.
-            const sides = [identityPage(stats, hero, true)];
-            for (let i = 0; i < VISA_PAGES; i += 1) {
-                sides.push(visaPage(stats, i, true));
-            }
-            sides.push(recordsPage(stats));
+            faces.cover.back.replaceChildren(endpaper(DOOM
+                ? ["This pass belongs to", (profile.name || "Fan") + ", loyal subject of Latveria. If found, return it to Castle Doom. Doom is watching."]
+                : ["This passport belongs to", (profile.name || "Fan") + ", citizen of Earth-616. If found, please return it to the nearest comic shop."]));
+            // The pages in order, two to a leaf.
+            const sides = PLAN.map(function (page) { return page.make(stats, hero, true); });
             for (let i = 0; i < LEAVES; i += 1) {
                 faces["l" + i].front.replaceChildren(sides[i * 2]);
                 faces["l" + i].back.replaceChildren(sides[i * 2 + 1] || "");
             }
-            baseRight.replaceChildren(endpaper(["Fan-made keepsake", "Not affiliated with or endorsed by Marvel."]));
+            baseRight.replaceChildren(endpaper([DOOM ? "Doomsday edition" : "Fan-made keepsake", "Not affiliated with or endorsed by Marvel."]));
 
             ["cover"].concat(Array.from({ length: LEAVES }, function (_, i) { return "l" + i; })).forEach(function (name, index) {
                 const flipped = state.s >= index;
@@ -987,7 +1085,34 @@
             }
         }
 
+        // Doomsday: opening the cover sends up a pulse of green light and a few embers.
+        const embers = el("div", { className: "pp-embers" });
+        wrap.append(embers);
+
+        function ignite() {
+            if (!DOOM || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                return;
+            }
+            book.classList.remove("is-igniting");
+            void book.offsetWidth; // Lets the animation start again.
+            book.classList.add("is-igniting");
+            for (let i = 0; i < 26; i += 1) {
+                const spark = el("span", { className: "pp-ember" });
+                spark.style.left = 8 + Math.random() * 84 + "%";
+                spark.style.setProperty("--dx", (Math.random() - 0.5) * 120 + "px");
+                spark.style.setProperty("--rise", 120 + Math.random() * 260 + "px");
+                spark.style.setProperty("--d", 1.4 + Math.random() * 1.6 + "s");
+                spark.style.setProperty("--t", Math.random() * 0.7 + "s");
+                embers.append(spark);
+                setTimeout(function () { spark.remove(); }, 3600);
+            }
+            setTimeout(function () { book.classList.remove("is-igniting"); }, 2000);
+        }
+
         function goTo(target) {
+            if (pos === 0 && target === 1) {
+                ignite();
+            }
             pos = target;
             paint(true);
         }
@@ -1019,7 +1144,7 @@
             const first = gather().stamps.findIndex(function (s) { return s.id === names[0]; });
             const list = states();
             // Page number j in the booklet (0 is the data page) sits on the front of leaf j/2 when j is even, else on the back of the leaf before.
-            const page = Math.floor(first / 4) + 1;
+            const page = names[0] === "doomsday" ? pageNo("Doomsday page") - 1 : Math.floor(first / 4) + 1;
             const wanted = page % 2 === 0 ? { s: page / 2, side: "R" } : { s: (page + 1) / 2, side: "L" };
             const target = list.findIndex(function (state) {
                 return state.s === wanted.s && (wide.matches || state.side === wanted.side);
@@ -1141,15 +1266,9 @@
         async function renderPage(index) {
             const stats = gather();
             const hero = heroFor(stats);
-            const builders = [
-                function () { return makeCover(true); },
-                function () { return identityPage(stats, hero, false); }
-            ];
-            for (let i = 0; i < VISA_PAGES; i += 1) {
-                builders.push(function () { return visaPage(stats, i, false); });
-            }
-            builders.push(function () { return recordsPage(stats); }, backCover);
-            const box = el("div", { className: "pp-export" }, builders[index](),
+            const builders = [function () { return makeCover(true); }]
+                .concat(PLAN.map(function (page) { return function () { return page.make(stats, hero, false); }; }), [backCover]);
+            const box = el("div", { className: "pp-export" + (DOOM ? " is-doom" : "") }, builders[index](),
                 el("p", { className: "pp-credit", textContent: "Made with the Marvel Universe fan site · scythe-marvel-fansite.vercel.app" }));
             box.style.setProperty("--ink", inkColour());
             texturise(box, true);
@@ -1259,7 +1378,7 @@
 
             // Nebula clouds
             ctx.globalCompositeOperation = "screen";
-            [[0.12, 0.1, 0.6, lighter(0.35), 0.4], [0.92, 0.88, 0.62, [255, 210, 63], 0.16],
+            [[0.12, 0.1, 0.6, lighter(0.35), 0.4], [0.92, 0.88, 0.62, DOOM ? [40, 200, 110] : [255, 210, 63], 0.16],
                 [0.9, 0.18, 0.5, [120, 90, 255], 0.18], [0.08, 0.92, 0.55, lighter(0.2), 0.24]].forEach(function (cloud) {
                 const x = cloud[0] * w;
                 const y = cloud[1] * h;
@@ -1271,6 +1390,54 @@
                 ctx.fillRect(0, 0, w, h);
             });
             ctx.globalCompositeOperation = "source-over";
+
+            // Doomsday: the great hood of Doom, glowing green, looms behind the passport.
+            if (DOOM) {
+                const size = Math.min(w, h) * 0.62;
+                ctx.save();
+                ctx.translate(point[0], point[1] - size * 0.08);
+                ctx.scale(size / 200, size / 200);
+                ctx.beginPath();
+                ctx.moveTo(0, -190);
+                ctx.bezierCurveTo(70, -190, 125, -120, 128, -30);
+                ctx.bezierCurveTo(132, 50, 160, 95, 196, 140);
+                ctx.lineTo(196, 900);
+                ctx.lineTo(-196, 900);
+                ctx.lineTo(-196, 140);
+                ctx.bezierCurveTo(-160, 95, -132, 50, -128, -30);
+                ctx.bezierCurveTo(-125, -120, -70, -190, 0, -190);
+                ctx.closePath();
+                ctx.fillStyle = "rgba(0,0,0,0.5)";
+                ctx.fill();
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = "rgba(61,230,115,0.55)";
+                ctx.shadowColor = "rgba(61,230,115,0.9)";
+                ctx.shadowBlur = 28;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.beginPath();
+                ctx.moveTo(-60, -104);
+                ctx.bezierCurveTo(-60, -118, 60, -118, 60, -104);
+                ctx.lineTo(62, 44);
+                ctx.bezierCurveTo(60, 84, 30, 104, 0, 112);
+                ctx.bezierCurveTo(-30, 104, -60, 84, -62, 44);
+                ctx.closePath();
+                ctx.fillStyle = "rgba(2,8,5,0.8)";
+                ctx.fill();
+                ctx.shadowColor = "rgba(125,255,176,1)";
+                ctx.shadowBlur = 22;
+                ctx.fillStyle = "#9dffc2";
+                [-1, 1].forEach(function (side) {
+                    ctx.beginPath();
+                    ctx.moveTo(side * 14, -34);
+                    ctx.lineTo(side * 44, -42);
+                    ctx.lineTo(side * 40, -26);
+                    ctx.lineTo(side * 18, -22);
+                    ctx.closePath();
+                    ctx.fill();
+                });
+                ctx.restore();
+            }
 
             // Stars, with a few bright glints
             for (let i = 0; i < 280; i += 1) {
@@ -1314,7 +1481,7 @@
                 }
             };
             dots(0, 0, "rgba(" + lighter(0.45) + ",0.3)", 11);
-            dots(w, h, "rgba(255,210,63,0.2)", 10);
+            dots(w, h, DOOM ? "rgba(61,230,115,0.22)" : "rgba(255,210,63,0.2)", 10);
 
             // Vignette and a thin gold frame
             const dark = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, reach * 0.62);
@@ -1322,10 +1489,10 @@
             dark.addColorStop(1, "rgba(0,0,0,0.62)");
             ctx.fillStyle = dark;
             ctx.fillRect(0, 0, w, h);
-            ctx.strokeStyle = "rgba(243,211,122,0.5)";
+            ctx.strokeStyle = DOOM ? "rgba(61,230,115,0.6)" : "rgba(243,211,122,0.5)";
             ctx.lineWidth = 3;
             ctx.strokeRect(26, 26, w - 52, h - 52);
-            ctx.strokeStyle = "rgba(243,211,122,0.22)";
+            ctx.strokeStyle = DOOM ? "rgba(61,230,115,0.28)" : "rgba(243,211,122,0.22)";
             ctx.lineWidth = 1.5;
             ctx.strokeRect(38, 38, w - 76, h - 76);
 
@@ -1345,10 +1512,11 @@
         function shareCard(format, stats, hero) {
             const spec = SHARE[format];
             const rank = RANKS[stats.rank][0];
-            const lead = "I'M " + (/^[AEIOU]/i.test(rank) ? "AN" : "A");
+            const lead = "I'M" + (/^Doom/.test(rank) ? "" : /^[AEIOU]/i.test(rank) ? " AN" : " A");
             const big = rank.toUpperCase();
-            const earned = stats.stamps.filter(function (s) { return s.done; });
-            const picks = earned.concat(stats.stamps.filter(function (s) { return !s.done; })).slice(0, spec.stamps);
+            const counts = stampCounts(stats);
+            const allStamps = (stats.doomStamp && stats.doomStamp.done ? [stats.doomStamp] : []).concat(stats.stamps);
+            const picks = allStamps.filter(function (s) { return s.done; }).concat(allStamps.filter(function (s) { return !s.done; })).slice(0, spec.stamps);
             const bigSize = Math.min(format === "story" ? 230 : format === "x" ? 190 : 120, spec.maxTitle / (big.length * 0.44));
 
             const strip = el("div", { className: "sh-strip" }, ...picks.map(function (stamp, index) {
@@ -1376,7 +1544,7 @@
             // The yellow button is drawn on a canvas too, so its words are centred exactly.
             const ctaSize = format === "story" ? 34 : format === "x" ? 26 : 21;
             const ctaPad = format === "story" ? [50, 20] : format === "x" ? [36, 15] : [24, 12];
-            const ctaText = "Get your own Marvel passport";
+            const ctaText = DOOM ? "Claim your Doomsday passport" : "Get your own Marvel passport";
             const ctaFont = '800 ' + ctaSize + 'px Inter, Arial, sans-serif';
             const measure = el("canvas").getContext("2d");
             measure.font = ctaFont;
@@ -1384,7 +1552,7 @@
             const ctaHeight = Math.round(ctaSize * 1.2 + ctaPad[1] * 2);
             const cta = el("canvas", { className: "sh-cta", width: ctaWidth, height: ctaHeight });
             const ctaCtx = cta.getContext("2d");
-            ctaCtx.fillStyle = "#ffd23f";
+            ctaCtx.fillStyle = DOOM ? "#3de673" : "#ffd23f";
             ctaCtx.beginPath();
             ctaCtx.moveTo(ctaHeight / 2, 0);
             ctaCtx.arcTo(ctaWidth, 0, ctaWidth, ctaHeight, ctaHeight / 2);
@@ -1394,7 +1562,7 @@
             ctaCtx.closePath();
             ctaCtx.fill();
             ctaCtx.font = ctaFont;
-            ctaCtx.fillStyle = "#1a1300";
+            ctaCtx.fillStyle = DOOM ? "#04140b" : "#1a1300";
             ctaCtx.textAlign = "center";
             ctaCtx.textBaseline = "alphabetic";
             const box = ctaCtx.measureText(ctaText);
@@ -1403,16 +1571,16 @@
                 cta.style.left = (spec.w - ctaWidth) / 2 + "px";
             }
             const country = profile.country ? " · " + profile.country : "";
-            const root = el("div", { className: "pp-share is-" + format },
+            const root = el("div", { className: "pp-share is-" + format + (DOOM ? " is-doom" : "") },
                 backdrop(format, inkColour()),
                 el("div", { className: "sh-cover" }, makeCover(true)),
                 el("div", { className: "sh-page" }, identityPage(stats, hero, false)),
-                el("p", { className: "sh-top", textContent: format === "square" ? "MARVEL FAN PASSPORT" : "MARVEL FAN PASSPORT · EARTH-616" }),
+                el("p", { className: "sh-top", textContent: DOOM ? (format === "square" ? "DOOMSDAY EDITION" : "KINGDOM OF LATVERIA · DOOMSDAY EDITION") : (format === "square" ? "MARVEL FAN PASSPORT" : "MARVEL FAN PASSPORT · EARTH-616") }),
                 title,
-                el("p", { className: "sh-sub", textContent: stats.watched + " titles watched · " + earned.length + " of " + stats.stamps.length + " stamps" + (format === "square" ? "" : country) }),
+                el("p", { className: "sh-sub", textContent: stats.watched + " titles watched · " + counts.earned + " of " + counts.total + " stamps" + (format === "square" ? "" : country) }),
                 strip,
                 cta,
-                el("p", { className: "sh-tags", textContent: "#MarvelPassport  #MyMarvelPassport" }),
+                el("p", { className: "sh-tags", textContent: DOOM ? "#DoomsdayPassport  #MarvelPassport" : "#MarvelPassport  #MyMarvelPassport" }),
                 el("p", { className: "sh-credit", textContent: "Made with the Marvel Universe fan site · " + SHARE_URL }));
             root.style.setProperty("--ink", inkColour());
             texturise(root, true);
@@ -1423,7 +1591,7 @@
         const shareState = el("p", { className: "hint share-status", textContent: "Pick a format to make a picture." });
         shareState.setAttribute("aria-live", "polite");
         const shareInfo = el("p", { className: "share-info" });
-        const shareTip = el("p", { className: "hint", textContent: "Post it and tag #MarvelPassport so friends can find their own." });
+        const shareTip = el("p", { className: "hint", textContent: DOOM ? "Post it and tag #DoomsdayPassport. The Day-One stamp is only here for the event." : "Post it and tag #MarvelPassport so friends can find their own." });
         const shareSave = el("button", { type: "button", className: "button", textContent: "Save the picture" });
         const shareSend = el("button", { type: "button", className: "button secondary", textContent: "Share…" });
         const shareActions = el("div", { className: "passport-buttons" }, shareSave, shareSend);
@@ -1488,8 +1656,9 @@
             const stats = gather();
             const data = {
                 files: [file], title: "My Marvel passport",
-                text: "I'm " + (/^[AEIOU]/i.test(RANKS[stats.rank][0]) ? "an " : "a ") + RANKS[stats.rank][0] + " with " +
-                    stats.stamps.filter(function (s) { return s.done; }).length + " stamps in my Marvel fan passport. #MarvelPassport #MyMarvelPassport " + SHARE_URL
+text: "I'm " + (/^Doom/.test(RANKS[stats.rank][0]) ? "" : /^[AEIOU]/i.test(RANKS[stats.rank][0]) ? "an " : "a ") + RANKS[stats.rank][0] + " with " +
+                    stampCounts(stats).earned + " stamps in my " + (DOOM ? "Doomsday" : "Marvel fan") + " passport. " +
+                    (DOOM ? "#DoomsdayPassport #MarvelPassport " : "#MarvelPassport #MyMarvelPassport ") + SHARE_URL
             };
             try {
                 if (navigator.canShare(data)) {
@@ -1518,7 +1687,7 @@
                     el("div", { className: "field" }, el("label", { htmlFor: "pp-name", textContent: "Name" }), nameInput),
                     el("div", { className: "field" }, el("label", { htmlFor: "pp-country", textContent: "Country (place of issue)" }), countryBox),
                     el("div", { className: "field" }, el("label", { htmlFor: "pp-hero", textContent: "Hero on the passport" }), heroSelect),
-                    el("div", { className: "field" }, el("span", { textContent: "Cover colour" }), el("div", { className: "swatches" }, ...swatches)),
+                    DOOM ? null : el("div", { className: "field" }, el("span", { textContent: "Cover colour" }), el("div", { className: "swatches" }, ...swatches)),
                     photoInput)),
             el("div", { className: "pp-section" },
                 el("h3", { textContent: "Save your passport" }),

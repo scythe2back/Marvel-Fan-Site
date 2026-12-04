@@ -3809,9 +3809,9 @@ main {
 .is-story .sh-page { --u: 6.6px; top: 590px; left: 200px; transform: rotate(-4deg); }
 .is-story .sh-strip { top: 1440px; left: 70px; width: 940px; height: 250px; }
 .is-story .sh-stamp { width: 190px; margin: 0 -6px; }
-.is-story .sh-cta { top: 1708px; }
-.is-story .sh-tags { top: 1800px; right: 0; left: 0; font-size: 32px; text-align: center; }
-.is-story .sh-credit { top: 1836px; right: 0; left: 0; font-size: 22px; text-align: center; }
+.is-story .sh-cta { top: 1700px; }
+.is-story .sh-tags { top: 1786px; right: 0; left: 0; font-size: 30px; text-align: center; }
+.is-story .sh-credit { top: 1830px; right: 0; left: 0; font-size: 22px; text-align: center; }
 
 /* X (Twitter) post */
 .is-x .sh-top { top: 60px; left: 830px; font-size: 30px; }
@@ -3874,6 +3874,389 @@ main {
 .combo-list li:hover,
 .combo-list li.is-active {
     background: rgba(var(--red-rgb), 0.28);
+}
+
+/* ======================= Doomsday edition: Doctor Doom's diplomatic pass ======================= */
+
+.pp-book.is-doom,
+.pp-export.is-doom,
+.pp-share.is-doom {
+    --glow: #3de673;
+    --ink: #12803c;
+}
+
+/* Two extra pages while Doomsday runs: the royal decree and a page of notes */
+.pp-decree {
+    position: relative;
+    display: grid;
+    gap: calc(var(--u) * 2);
+    font-size: max(10px, calc(var(--u) * 2.9));
+    line-height: 1.55;
+}
+
+.pp-decree p,
+.pp-decree-sign {
+    margin: 0;
+}
+
+.pp-decree p:first-child {
+    font-family: var(--font-display);
+    font-size: calc(var(--u) * 4.4);
+    letter-spacing: 0.06em;
+    line-height: 1.15;
+}
+
+.pp-seal-big {
+    top: 40%;
+    left: 17%;
+    width: 66%;
+}
+
+.pp-decree-sign {
+    position: absolute;
+    right: calc(var(--u) * 9);
+    bottom: calc(var(--u) * 8);
+    font-family: "Brush Script MT", "Segoe Script", cursive;
+    font-size: calc(var(--u) * 6);
+}
+
+.pp-lines {
+    position: relative;
+    margin: calc(var(--u) * 3) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pp-lines li {
+    height: calc(var(--u) * 7.6);
+    border-bottom: 1px dotted rgba(0, 0, 0, 0.3);
+}
+
+/* Cover: brushed gunmetal, rivets and a green glow */
+.is-doom .pp-cover {
+    background:
+        var(--paper-grain),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, rgba(0, 0, 0, 0) 1px 4px),
+        radial-gradient(ellipse at 28% 16%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 55%),
+        radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.55)),
+        linear-gradient(150deg, #3a4540, #161d1a 60%, #0b100e);
+    color: #bff5d3;
+}
+
+.is-doom .pp-cover::before {
+    border-color: #3de673;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 14px rgba(61, 230, 115, 0.55), inset 0 0 14px rgba(61, 230, 115, 0.25);
+    outline-color: rgba(61, 230, 115, 0.4);
+}
+
+.pp-rivets {
+    --rivet: radial-gradient(circle, #e2eae6 0 26%, #74827b 30% 58%, rgba(0, 0, 0, 0.65) 62% 68%, rgba(0, 0, 0, 0) 74%);
+    position: absolute;
+    inset: calc(var(--u) * 2);
+    background-image: var(--rivet), var(--rivet), var(--rivet), var(--rivet), var(--rivet), var(--rivet), var(--rivet), var(--rivet);
+    background-position: 0 0, 100% 0, 0 100%, 100% 100%, 50% 0, 50% 100%, 0 50%, 100% 50%;
+    background-repeat: no-repeat;
+    background-size: calc(var(--u) * 3) calc(var(--u) * 3);
+    pointer-events: none;
+}
+
+.is-doom .pp-foil {
+    background: linear-gradient(100deg, #2a9a5a 0, #e9fff1 32%, #5fd68f 52%, #e9fff1 74%, #2a9a5a 100%) 0 0 / 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.is-doom .pp-emblem,
+.is-doom .pp-chip {
+    color: #7dffb0;
+}
+
+.is-doom .pp-emblem svg {
+    filter: drop-shadow(0 0 10px rgba(61, 230, 115, 0.9));
+}
+
+.is-doom .pp-cover.is-flat .pp-foil {
+    background: none;
+    color: #8cf0b4;
+}
+
+.pp-export.is-doom .pp-cover::before,
+.pp-share.is-doom .pp-cover::before {
+    box-shadow: none;
+}
+
+.pp-export.is-doom .pp-emblem svg,
+.pp-share.is-doom .pp-emblem svg {
+    filter: none;
+}
+
+/* Pages: dark steel with green print and a faint glow */
+.is-doom .pp-page,
+.pp-export.is-doom .pp-page,
+.pp-share.is-doom .sh-page .pp-page {
+    background:
+        var(--paper-grain),
+        radial-gradient(ellipse at 50% 26%, rgba(61, 230, 115, 0.13), rgba(61, 230, 115, 0) 62%),
+        linear-gradient(180deg, #17221d, #0c1310);
+    color: #dcefe3;
+}
+
+.is-doom .pp-page::before {
+    box-shadow: inset 0 0 calc(var(--u) * 10) rgba(61, 230, 115, 0.2);
+    animation: doom-breathe 5s ease-in-out infinite;
+}
+
+.is-doom .pp-page::after {
+    border-color: rgba(61, 230, 115, 0.32);
+    outline-color: rgba(61, 230, 115, 0.12);
+}
+
+.is-doom .pp-guilloche {
+    opacity: 0.6;
+}
+
+.is-doom .pp-word,
+.is-doom .pp-quiz,
+.is-doom .pp-numbers b,
+.is-doom .pp-top5 em {
+    color: var(--glow);
+}
+
+.is-doom .pp-top {
+    border-bottom-color: var(--glow);
+}
+
+.is-doom .pp-meta,
+.is-doom .pp-field small,
+.is-doom .pp-numbers span,
+.is-doom .pp-next,
+.is-doom .pp-sign small,
+.is-doom .pp-page h5,
+.is-doom .pp-empty {
+    color: #9dc7ae;
+}
+
+.is-doom .pp-field b,
+.is-doom .pp-decree p {
+    color: #eaf7ef;
+}
+
+.is-doom .pp-micro {
+    color: rgba(125, 255, 176, 0.45);
+}
+
+.is-doom .pp-micro::before {
+    content: "KINGDOM OF LATVERIA · BY ORDER OF DOOM · KINGDOM OF LATVERIA · BY ORDER OF DOOM · KINGDOM OF LATVERIA · BY ORDER OF DOOM · KINGDOM OF LATVERIA · BY ORDER OF DOOM";
+}
+
+.is-doom .pp-meter {
+    background: #26362e;
+}
+
+.is-doom .pp-meter i {
+    background: var(--glow);
+}
+
+.is-doom .pp-signature,
+.is-doom .pp-decree-sign {
+    color: #9fffc4;
+    border-bottom-color: #4a6a58;
+}
+
+.is-doom .pp-decree-sign {
+    border-bottom: 0;
+}
+
+.is-doom .pp-photo {
+    border-color: #3de673;
+    outline-color: rgba(61, 230, 115, 0.5);
+}
+
+.is-doom .pp-readable {
+    background: #08100c;
+    border-top-color: rgba(61, 230, 115, 0.4);
+    color: #7dffb0;
+}
+
+.is-doom .pp-top5 li,
+.is-doom .pp-log li,
+.is-doom .pp-lines li {
+    border-bottom-color: rgba(125, 255, 176, 0.28);
+}
+
+.is-doom .pp-faces img {
+    border-color: #3de673;
+}
+
+.is-doom .pp-rule {
+    border-top-color: rgba(125, 255, 176, 0.14);
+}
+
+.is-doom .pp-watermark {
+    color: var(--glow);
+    opacity: 0.07;
+}
+
+.is-doom .pp-stamp {
+    mix-blend-mode: normal;
+}
+
+.is-doom .pp-endpaper {
+    background:
+        var(--paper-grain),
+        linear-gradient(160deg, #17302a, #07100c 140%);
+    color: #9ff0bd;
+}
+
+.is-doom .pp-endpaper-title {
+    color: #7dffb0;
+}
+
+.is-doom .pp-block::before {
+    background: repeating-linear-gradient(90deg, #3a5446 0 1px, #101a15 1px 2px);
+}
+
+.is-doom .pp-block::after {
+    background: repeating-linear-gradient(0deg, #3a5446 0 1px, #101a15 1px 2px);
+}
+
+.pp-book.is-doom .pp-leaf:not(.is-cover) .pp-face.front:not([inert])::after {
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0) 50%, #26362e 50%, #46624f);
+}
+
+.pp-book.is-doom .pp-leaf:not(.is-cover) .pp-face.back:not([inert])::after {
+    background: linear-gradient(225deg, rgba(0, 0, 0, 0) 50%, #26362e 50%, #46624f);
+}
+
+/* Share pictures: a dark steel strip, green buttons and words */
+.pp-share.is-doom .sh-strip {
+    background:
+        var(--paper-grain),
+        linear-gradient(180deg, #1b2a23, #0d1511);
+    border-color: rgba(61, 230, 115, 0.5);
+}
+
+.pp-share.is-doom .sh-top,
+.pp-share.is-doom .sh-tags {
+    color: #7dffb0;
+}
+
+/* Opening the cover: a pulse of green light and rising embers */
+.pp-embers {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.pp-ember {
+    position: absolute;
+    bottom: 0;
+    width: calc(var(--u, 5px) * 0.9);
+    height: calc(var(--u, 5px) * 0.9);
+    background: #c8ffd5;
+    border-radius: 50%;
+    box-shadow: 0 0 10px 3px rgba(61, 230, 115, 0.8);
+    opacity: 0;
+    animation: ember-rise var(--d) ease-out var(--t) forwards;
+}
+
+.pp-book.is-igniting::after {
+    content: "";
+    position: absolute;
+    inset: -6%;
+    z-index: -1;
+    background: radial-gradient(ellipse at center, rgba(61, 230, 115, 0.55), rgba(61, 230, 115, 0) 62%);
+    animation: doom-pulse 1.8s ease-out forwards;
+    pointer-events: none;
+}
+
+.is-doom .pp-stamp.is-new {
+    animation: stamp-thump 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) both, doom-flash 1.6s ease-out;
+}
+
+@keyframes ember-rise {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.6);
+    }
+    15% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), calc(var(--rise) * -1)) scale(0.2);
+    }
+}
+
+@keyframes doom-pulse {
+    0% {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+    30% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.15);
+    }
+}
+
+@keyframes doom-flash {
+    0% {
+        filter: drop-shadow(0 0 0 rgba(61, 230, 115, 0));
+    }
+    30% {
+        filter: drop-shadow(0 0 22px rgba(61, 230, 115, 1));
+    }
+    100% {
+        filter: drop-shadow(0 0 0 rgba(61, 230, 115, 0));
+    }
+}
+
+@keyframes doom-breathe {
+    0%, 100% {
+        box-shadow: inset 0 0 calc(var(--u) * 9) rgba(61, 230, 115, 0.12);
+    }
+    50% {
+        box-shadow: inset 0 0 calc(var(--u) * 11) rgba(61, 230, 115, 0.3);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-doom .pp-page::before,
+    .pp-book.is-igniting::after,
+    .is-doom .pp-stamp.is-new,
+    .pp-ember {
+        animation: none;
+    }
+}
+
+.is-doom .pp-ribbon {
+    top: calc(var(--u) * 14);
+}
+
+/* Doom's emblem on the cover and as a faint watermark */
+.pp-emblem img {
+    display: block;
+    width: calc(var(--u) * 24);
+    height: calc(var(--u) * 24);
+    filter: drop-shadow(0 0 10px rgba(61, 230, 115, 0.85));
+}
+
+.pp-export .pp-emblem img,
+.pp-share .pp-emblem img {
+    filter: none;
+}
+
+.pp-watermark img {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 @keyframes laminate {
