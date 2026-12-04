@@ -20,7 +20,7 @@ A fan-made guide to Marvel comics, series, movies and characters, built with pla
 - Home: a character of the day, with "Show another"
 - Characters: a "Which hero are you?" quiz banner, and in each pop-up an "Often seen with" row and a "Compare with" box that lists the titles two characters share
 - Movie and series pop-ups list the characters in them, each linking to their profile
-- Fan Zone: a passport booklet (a cover that swings open, pages that turn, a data page, hand-stamped visa pages, a records page, sixteen stamps that thump in when earned, and each page can be saved as a picture or all pages as a .zip, with a credit line), a tier list, "Who would win?", "Guess the hero" and a marathon builder with one-tap groups
+- Fan Zone: a passport booklet (a cover that swings open, pages that turn, a data page, hand-stamped visa pages, a records page, sixteen stamps that thump in when earned, and each page can be saved as a picture or all pages as a .zip, with a credit line; a share picture for Instagram Stories, X (Twitter) and square posts; the place of issue is the holder's own country), a tier list, "Who would win?", "Guess the hero" and a marathon builder with one-tap groups
 - Star ratings in each comic, movie and series pop-up
 - A Stan Lee cameo hidden on each of eight pages
 - Watch order: a marathon planner (start date, days, titles per day, calendar file) and a "Jump to it" button for the next title

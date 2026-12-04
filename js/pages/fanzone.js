@@ -395,6 +395,8 @@
         node.style.setProperty("--leather", forPicture ? none : LEATHER);
     }
 
+    const COUNTRIES = "Afghanistan,Albania,Algeria,Andorra,Angola,Argentina,Armenia,Australia,Austria,Azerbaijan,Bahamas,Bahrain,Bangladesh,Barbados,Belarus,Belgium,Belize,Benin,Bhutan,Bolivia,Bosnia and Herzegovina,Botswana,Brazil,Brunei,Bulgaria,Burkina Faso,Burundi,Cambodia,Cameroon,Canada,Cape Verde,Chad,Chile,China,Colombia,Costa Rica,Croatia,Cuba,Cyprus,Czech Republic,Denmark,Dominican Republic,Ecuador,Egypt,El Salvador,Estonia,Ethiopia,Fiji,Finland,France,Gabon,Georgia,Germany,Ghana,Greece,Guatemala,Guyana,Haiti,Honduras,Hong Kong,Hungary,Iceland,India,Indonesia,Iran,Iraq,Ireland,Israel,Italy,Jamaica,Japan,Jordan,Kazakhstan,Kenya,Kuwait,Kyrgyzstan,Laos,Latvia,Lebanon,Libya,Lithuania,Luxembourg,Macau,Madagascar,Malaysia,Maldives,Mali,Malta,Mauritius,Mexico,Moldova,Monaco,Mongolia,Morocco,Mozambique,Myanmar,Namibia,Nepal,Netherlands,New Zealand,Nicaragua,Nigeria,North Korea,North Macedonia,Norway,Oman,Pakistan,Palestine,Panama,Papua New Guinea,Paraguay,Peru,Philippines,Poland,Portugal,Puerto Rico,Qatar,Romania,Russia,Rwanda,Saudi Arabia,Senegal,Serbia,Singapore,Slovakia,Slovenia,Somalia,South Africa,South Korea,Spain,Sri Lanka,Sudan,Sweden,Switzerland,Syria,Taiwan,Tajikistan,Tanzania,Thailand,Trinidad and Tobago,Tunisia,Turkey,Uganda,Ukraine,United Arab Emirates,United Kingdom,United States,Uruguay,Uzbekistan,Venezuela,Vietnam,Yemen,Zambia,Zimbabwe";
+
     function guilloche(className, ink) {
         const node = el("span", { className: "pp-guilloche " + className });
         node.style.backgroundImage = className === "g1" ? wavesUrl(ink) : rosetteUrl(ink);
@@ -474,7 +476,7 @@
     }
 
     function buildPassport(panel) {
-        const profile = Object.assign({ name: "", hero: "", colour: 0, issued: "", photo: "" }, store.read("marvel-passport", {}));
+        const profile = Object.assign({ name: "", hero: "", colour: 0, issued: "", photo: "", country: "" }, store.read("marvel-passport", {}));
         const earnedOn = store.read("marvel-stamps", {});
         const wide = window.matchMedia("(min-width: 761px)");
         // Four stamps to a visa page; the booklet gets one leaf (two pages) for every two visa pages.
@@ -625,7 +627,7 @@
                     field("Date of expiry", prettyDate(expiryIso())),
                     field("Passport no.", number)),
                 el("div", { className: "pp-row2" },
-                    field("Place of issue", "Avengers Tower"),
+                    field("Place of issue", profile.country || "Not set yet"),
                     field("Authority", "Fan Club Office")),
                 el("div", { className: "pp-numbers" },
                     el("div", {}, el("b", { textContent: String(stats.watched) }), el("span", { textContent: "titles watched" })),
@@ -739,6 +741,90 @@
         const wrap = el("div", { className: "passport-wrap" }, slider);
 
         const nameInput = el("input", { type: "text", id: "pp-name", maxLength: 24, placeholder: "Your name", value: profile.name });
+        // The place of issue on the data page is the holder's own country.
+        const countryInput = el("input", { type: "text", id: "pp-country", maxLength: 28, placeholder: "Start typing your country", value: profile.country });
+        countryInput.autocomplete = "off";
+        countryInput.setAttribute("role", "combobox");
+        countryInput.setAttribute("aria-autocomplete", "list");
+        countryInput.setAttribute("aria-expanded", "false");
+        countryInput.setAttribute("aria-controls", "pp-country-list");
+        const countryMenu = el("ul", { id: "pp-country-list", className: "combo-list", hidden: true });
+        countryMenu.setAttribute("role", "listbox");
+        const countryBox = el("div", { className: "combo" }, countryInput, countryMenu);
+        const COUNTRY_NAMES = COUNTRIES.split(",");
+        let countryActive = -1;
+
+        function closeCountries() {
+            countryMenu.hidden = true;
+            countryActive = -1;
+            countryInput.setAttribute("aria-expanded", "false");
+            countryInput.removeAttribute("aria-activedescendant");
+        }
+
+        function chooseCountry(name) {
+            countryInput.value = name;
+            profile.country = name;
+            save();
+            closeCountries();
+            paint(false);
+        }
+
+        function showCountries() {
+            const query = countryInput.value.trim().toLowerCase();
+            const starts = COUNTRY_NAMES.filter(function (name) { return name.toLowerCase().startsWith(query); });
+            const inside = COUNTRY_NAMES.filter(function (name) { return !name.toLowerCase().startsWith(query) && name.toLowerCase().includes(query); });
+            const matches = (query ? starts.concat(inside) : COUNTRY_NAMES).slice(0, 8);
+            countryActive = -1;
+            if (!matches.length || (matches.length === 1 && matches[0].toLowerCase() === query)) {
+                closeCountries();
+                return;
+            }
+            countryMenu.replaceChildren(...matches.map(function (name, index) {
+                const item = el("li", { id: "pp-country-" + index, textContent: name });
+                item.setAttribute("role", "option");
+                // Pressing (not clicking) keeps the input from losing focus before the choice is made.
+                item.addEventListener("mousedown", function (event) {
+                    event.preventDefault();
+                    chooseCountry(name);
+                });
+                return item;
+            }));
+            countryMenu.hidden = false;
+            countryInput.setAttribute("aria-expanded", "true");
+        }
+
+        function moveCountry(step) {
+            const items = Array.from(countryMenu.children);
+            if (!items.length || countryMenu.hidden) {
+                showCountries();
+                return;
+            }
+            countryActive = (countryActive + step + items.length) % items.length;
+            items.forEach(function (item, index) {
+                item.classList.toggle("is-active", index === countryActive);
+                item.setAttribute("aria-selected", String(index === countryActive));
+            });
+            items[countryActive].scrollIntoView({ block: "nearest" });
+            countryInput.setAttribute("aria-activedescendant", items[countryActive].id);
+        }
+
+        countryInput.addEventListener("focus", showCountries);
+        countryInput.addEventListener("blur", closeCountries);
+        countryInput.addEventListener("keydown", function (event) {
+            if (event.key === "ArrowDown") {
+                event.preventDefault();
+                moveCountry(1);
+            } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                moveCountry(-1);
+            } else if (event.key === "Enter" && countryActive >= 0) {
+                event.preventDefault();
+                chooseCountry(countryMenu.children[countryActive].textContent);
+            } else if (event.key === "Escape" && !countryMenu.hidden) {
+                event.stopPropagation();
+                closeCountries();
+            }
+        });
         const heroSelect = el("select", { id: "pp-hero" }, el("option", { value: "", textContent: "Pick for me" }));
         people.slice().sort(function (a, b) { return a.title.localeCompare(b.title); }).forEach(function (person) {
             heroSelect.append(el("option", { value: person.id, textContent: person.title }));
@@ -879,6 +965,11 @@
             book.style.setProperty("--ink", inkColour());
             book.classList.toggle("is-open", state.s >= 0);
             baseRight.classList.toggle("is-shown", state.s === LEAVES);
+            if (shareCanvas && typeof shareImage !== "undefined") {
+                shareCanvas = null;
+                shareOut.hidden = true;
+                shareState.textContent = "Your passport changed. Pick a format to make a fresh picture.";
+            }
             newRibbon.hidden = !celebrate.length || state.s !== -1;
             newRibbon.textContent = celebrate.length ? celebrate.length + " new stamp" + (celebrate.length === 1 ? "" : "s") + "!" : "";
             swatches.forEach(function (button, index) { button.setAttribute("aria-pressed", String(index === profile.colour)); });
@@ -1025,6 +1116,12 @@
             }
         });
         nameInput.addEventListener("input", function () { profile.name = nameInput.value.trim(); save(); paint(false); });
+        countryInput.addEventListener("input", function () {
+            profile.country = countryInput.value.trim();
+            save();
+            paint(false);
+            showCountries();
+        });
         heroSelect.addEventListener("change", function () { profile.hero = heroSelect.value; save(); paint(false); });
         // ----- Saving pages as pictures: one picture per page, each with a line crediting the site -----
 
@@ -1108,18 +1205,327 @@
         downloadButton.addEventListener("click", function () { download(false); });
         zipButton.addEventListener("click", function () { download(true); });
 
+        // ----- Sharing: a picture made for Instagram Stories, X (Twitter) or a square post -----
+
+        const SHARE = {
+            story: { label: "Instagram Story", w: 1080, h: 1920, file: "story", maxTitle: 960, stamps: 5 },
+            x: { label: "X (Twitter) post", w: 1600, h: 900, file: "x-post", maxTitle: 730, stamps: 6 },
+            square: { label: "Instagram post (square)", w: 1080, h: 1080, file: "square-post", maxTitle: 380, stamps: 4 }
+        };
+        const SHARE_URL = "scythe-marvel-fansite.vercel.app";
+        let shareFormat = "";
+        let shareCanvas = null;
+
+        // The picture's backdrop is drawn, not just a gradient: a sunburst behind the passport, nebula glow,
+        // stars, comic halftone dots, a gold frame, a vignette and a little film grain.
+        function backdrop(format, ink) {
+            const spec = SHARE[format];
+            const w = spec.w;
+            const h = spec.h;
+            const canvas = el("canvas", { className: "sh-bg", width: w, height: h });
+            const ctx = canvas.getContext("2d");
+            let seed = 20261204;
+            const rand = function () {
+                seed = (seed + 0x6D2B79F5) | 0;
+                let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+            const rgb = ink.replace("#", "").match(/../g).map(function (x) { return parseInt(x, 16); });
+            const lighter = function (amount) { return rgb.map(function (v) { return Math.round(v + (255 - v) * amount); }); };
+            const point = format === "story" ? [w * 0.5, h * 0.56] : format === "x" ? [w * 0.24, h * 0.5] : [w * 0.3, h * 0.5];
+
+            const base = ctx.createLinearGradient(0, 0, w * 0.6, h);
+            base.addColorStop(0, "rgb(" + lighter(0.12) + ")");
+            base.addColorStop(0.5, "rgb(" + rgb.map(function (v) { return Math.round(v * 0.45); }) + ")");
+            base.addColorStop(1, "#07070d");
+            ctx.fillStyle = base;
+            ctx.fillRect(0, 0, w, h);
+
+            // Comic sunburst
+            const rays = 40;
+            const reach = Math.hypot(w, h);
+            for (let i = 0; i < rays; i += 1) {
+                const a0 = (i / rays) * Math.PI * 2 + 0.1;
+                const a1 = a0 + Math.PI / rays;
+                ctx.beginPath();
+                ctx.moveTo(point[0], point[1]);
+                ctx.lineTo(point[0] + Math.cos(a0) * reach, point[1] + Math.sin(a0) * reach);
+                ctx.lineTo(point[0] + Math.cos(a1) * reach, point[1] + Math.sin(a1) * reach);
+                ctx.closePath();
+                ctx.fillStyle = "rgba(255,255,255,0.05)";
+                ctx.fill();
+            }
+
+            // Nebula clouds
+            ctx.globalCompositeOperation = "screen";
+            [[0.12, 0.1, 0.6, lighter(0.35), 0.4], [0.92, 0.88, 0.62, [255, 210, 63], 0.16],
+                [0.9, 0.18, 0.5, [120, 90, 255], 0.18], [0.08, 0.92, 0.55, lighter(0.2), 0.24]].forEach(function (cloud) {
+                const x = cloud[0] * w;
+                const y = cloud[1] * h;
+                const radius = cloud[2] * Math.max(w, h);
+                const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+                glow.addColorStop(0, "rgba(" + cloud[3] + "," + cloud[4] + ")");
+                glow.addColorStop(1, "rgba(" + cloud[3] + ",0)");
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, w, h);
+            });
+            ctx.globalCompositeOperation = "source-over";
+
+            // Stars, with a few bright glints
+            for (let i = 0; i < 280; i += 1) {
+                ctx.fillStyle = "rgba(255,255,255," + (0.25 + rand() * 0.6).toFixed(2) + ")";
+                ctx.beginPath();
+                ctx.arc(rand() * w, rand() * h, 0.5 + Math.pow(rand(), 3) * 2.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.strokeStyle = "rgba(255,244,200,0.8)";
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 10; i += 1) {
+                // Glints stay near the edges, away from the words and the passport.
+                const alongTop = rand() < 0.5;
+                const x = alongTop ? rand() * w : (rand() < 0.5 ? 0.03 : 0.97) * w;
+                const y = alongTop ? 0.04 * h : rand() * h * 0.9;
+                const size = 8 + rand() * 12;
+                ctx.beginPath();
+                ctx.moveTo(x - size, y);
+                ctx.lineTo(x + size, y);
+                ctx.moveTo(x, y - size);
+                ctx.lineTo(x, y + size);
+                ctx.stroke();
+            }
+
+            // Comic halftone dots fading away from two corners
+            const dots = function (cornerX, cornerY, colour, size) {
+                const step = 28;
+                for (let gx = 0; gx < w + step; gx += step) {
+                    for (let gy = 0; gy < h + step; gy += step) {
+                        const offset = (Math.round(gy / step) % 2) * (step / 2);
+                        const x = gx + offset;
+                        const distance = Math.hypot(x - cornerX, gy - cornerY);
+                        const radius = size * (1 - distance / (Math.min(w, h) * 0.62));
+                        if (radius > 0.8) {
+                            ctx.fillStyle = colour;
+                            ctx.beginPath();
+                            ctx.arc(x, gy, radius, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+            };
+            dots(0, 0, "rgba(" + lighter(0.45) + ",0.3)", 11);
+            dots(w, h, "rgba(255,210,63,0.2)", 10);
+
+            // Vignette and a thin gold frame
+            const dark = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, reach * 0.62);
+            dark.addColorStop(0, "rgba(0,0,0,0)");
+            dark.addColorStop(1, "rgba(0,0,0,0.62)");
+            ctx.fillStyle = dark;
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "rgba(243,211,122,0.5)";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(26, 26, w - 52, h - 52);
+            ctx.strokeStyle = "rgba(243,211,122,0.22)";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(38, 38, w - 76, h - 76);
+
+            // Film grain
+            const pixels = ctx.getImageData(0, 0, w, h);
+            const data = pixels.data;
+            for (let i = 0; i < data.length; i += 4) {
+                const noise = (rand() - 0.5) * 22;
+                data[i] += noise;
+                data[i + 1] += noise;
+                data[i + 2] += noise;
+            }
+            ctx.putImageData(pixels, 0, 0);
+            return canvas;
+        }
+
+        function shareCard(format, stats, hero) {
+            const spec = SHARE[format];
+            const rank = RANKS[stats.rank][0];
+            const lead = "I'M " + (/^[AEIOU]/i.test(rank) ? "AN" : "A");
+            const big = rank.toUpperCase();
+            const earned = stats.stamps.filter(function (s) { return s.done; });
+            const picks = earned.concat(stats.stamps.filter(function (s) { return !s.done; })).slice(0, spec.stamps);
+            const bigSize = Math.min(format === "story" ? 230 : format === "x" ? 190 : 120, spec.maxTitle / (big.length * 0.44));
+
+            const strip = el("div", { className: "sh-strip" }, ...picks.map(function (stamp, index) {
+                const piece = el("div", { className: "sh-stamp" });
+                piece.style.setProperty("--tilt", (index % 2 ? 5 : -6) + "deg");
+                piece.innerHTML = stampSvg(stamp.id, stamp.done, earnedOn[stamp.id] || isoToday());
+                return piece;
+            }));
+            // The headline is drawn on a small canvas, so the big letters sit exactly where they should in every browser.
+            const leadSize = format === "story" ? 84 : format === "x" ? 62 : 46;
+            const titleWidth = format === "story" ? 1000 : spec.maxTitle;
+            const title = el("canvas", { className: "sh-title", width: titleWidth, height: Math.round(leadSize * 1.25 + bigSize * 0.92) });
+            const ctx = title.getContext("2d");
+            ctx.fillStyle = "#fff";
+            ctx.textBaseline = "alphabetic";
+            const line = function (text, size, baseline, gap) {
+                ctx.font = size + 'px "Bebas Neue", Impact, sans-serif';
+                ctx.letterSpacing = size * gap + "px";
+                const width = ctx.measureText(text).width - size * gap;
+                const x = format === "story" ? (titleWidth - width) / 2 : 0;
+                ctx.fillText(text, x, baseline);
+            };
+            line(lead, leadSize, leadSize * 0.95, 0.12);
+            line(big, bigSize, leadSize * 1.25 + bigSize * 0.82, 0.04);
+            // The yellow button is drawn on a canvas too, so its words are centred exactly.
+            const ctaSize = format === "story" ? 34 : format === "x" ? 26 : 21;
+            const ctaPad = format === "story" ? [50, 20] : format === "x" ? [36, 15] : [24, 12];
+            const ctaText = "Get your own Marvel passport";
+            const ctaFont = '800 ' + ctaSize + 'px Inter, Arial, sans-serif';
+            const measure = el("canvas").getContext("2d");
+            measure.font = ctaFont;
+            const ctaWidth = Math.ceil(measure.measureText(ctaText).width + ctaPad[0] * 2);
+            const ctaHeight = Math.round(ctaSize * 1.2 + ctaPad[1] * 2);
+            const cta = el("canvas", { className: "sh-cta", width: ctaWidth, height: ctaHeight });
+            const ctaCtx = cta.getContext("2d");
+            ctaCtx.fillStyle = "#ffd23f";
+            ctaCtx.beginPath();
+            ctaCtx.moveTo(ctaHeight / 2, 0);
+            ctaCtx.arcTo(ctaWidth, 0, ctaWidth, ctaHeight, ctaHeight / 2);
+            ctaCtx.arcTo(ctaWidth, ctaHeight, 0, ctaHeight, ctaHeight / 2);
+            ctaCtx.arcTo(0, ctaHeight, 0, 0, ctaHeight / 2);
+            ctaCtx.arcTo(0, 0, ctaWidth, 0, ctaHeight / 2);
+            ctaCtx.closePath();
+            ctaCtx.fill();
+            ctaCtx.font = ctaFont;
+            ctaCtx.fillStyle = "#1a1300";
+            ctaCtx.textAlign = "center";
+            ctaCtx.textBaseline = "alphabetic";
+            const box = ctaCtx.measureText(ctaText);
+            ctaCtx.fillText(ctaText, ctaWidth / 2, ctaHeight / 2 + (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2);
+            if (format === "story") {
+                cta.style.left = (spec.w - ctaWidth) / 2 + "px";
+            }
+            const country = profile.country ? " · " + profile.country : "";
+            const root = el("div", { className: "pp-share is-" + format },
+                backdrop(format, inkColour()),
+                el("div", { className: "sh-cover" }, makeCover(true)),
+                el("div", { className: "sh-page" }, identityPage(stats, hero, false)),
+                el("p", { className: "sh-top", textContent: format === "square" ? "MARVEL FAN PASSPORT" : "MARVEL FAN PASSPORT · EARTH-616" }),
+                title,
+                el("p", { className: "sh-sub", textContent: stats.watched + " titles watched · " + earned.length + " of " + stats.stamps.length + " stamps" + (format === "square" ? "" : country) }),
+                strip,
+                cta,
+                el("p", { className: "sh-tags", textContent: "#MarvelPassport  #MyMarvelPassport" }),
+                el("p", { className: "sh-credit", textContent: "Made with the Marvel Universe fan site · " + SHARE_URL }));
+            root.style.setProperty("--ink", inkColour());
+            texturise(root, true);
+            return root;
+        }
+
+        const shareImage = el("img", { className: "share-image", alt: "Preview of your passport picture" });
+        const shareState = el("p", { className: "hint share-status", textContent: "Pick a format to make a picture." });
+        shareState.setAttribute("aria-live", "polite");
+        const shareInfo = el("p", { className: "share-info" });
+        const shareTip = el("p", { className: "hint", textContent: "Post it and tag #MarvelPassport so friends can find their own." });
+        const shareSave = el("button", { type: "button", className: "button", textContent: "Save the picture" });
+        const shareSend = el("button", { type: "button", className: "button secondary", textContent: "Share…" });
+        const shareActions = el("div", { className: "passport-buttons" }, shareSave, shareSend);
+        const shareOut = el("div", { className: "share-out", hidden: true }, shareImage,
+            el("div", { className: "share-side" }, shareInfo, shareActions, shareTip));
+        const shareChips = Object.keys(SHARE).map(function (key) {
+            const chip = el("button", { type: "button", className: "chip", textContent: SHARE[key].label });
+            chip.setAttribute("aria-pressed", "false");
+            chip.addEventListener("click", function () { makeShare(key); });
+            return chip;
+        });
+
+        async function makeShare(format) {
+            shareFormat = format;
+            shareChips.forEach(function (chip, index) { chip.setAttribute("aria-pressed", String(Object.keys(SHARE)[index] === format)); });
+            shareOut.hidden = true;
+            shareState.textContent = "Making your " + SHARE[format].label + " picture…";
+            try {
+                await loadScript("js/vendor/html2canvas.min.js");
+                if (document.fonts && document.fonts.load) {
+                    await document.fonts.load('100px "Bebas Neue"');
+                    await document.fonts.load('800 30px Inter');
+                }
+                const stats = gather();
+                const root = shareCard(format, stats, heroFor(stats));
+                document.body.append(root);
+                try {
+                    if (document.fonts && document.fonts.ready) {
+                        await document.fonts.ready;
+                    }
+                    await Promise.all(Array.from(root.querySelectorAll("img")).map(function (image) {
+                        return image.complete ? null : new Promise(function (done) { image.onload = image.onerror = done; });
+                    }));
+                    shareCanvas = await window.html2canvas(root, {
+                        scale: 1, width: SHARE[format].w, height: SHARE[format].h, backgroundColor: "#07070d", useCORS: true, logging: false
+                    });
+                } finally {
+                    root.remove();
+                }
+                shareImage.src = shareCanvas.toDataURL("image/jpeg", 0.9);
+                shareOut.dataset.format = format;
+                shareOut.hidden = false;
+                shareSend.hidden = !(navigator.share && navigator.canShare);
+                shareState.textContent = "";
+                shareInfo.textContent = SHARE[format].label + ", " + SHARE[format].w + " by " + SHARE[format].h + " pixels.";
+            } catch (error) {
+                console.error("Share picture failed:", error && (error.stack || error.message || error));
+                shareState.textContent = "Sorry, the picture could not be made.";
+            }
+        }
+
+        shareSave.addEventListener("click", async function () {
+            if (shareCanvas) {
+                saveFile(await canvasBytes(shareCanvas), "marvel-passport-" + SHARE[shareFormat].file + ".png");
+            }
+        });
+        shareSend.addEventListener("click", async function () {
+            if (!shareCanvas) {
+                return;
+            }
+            const file = new File([await canvasBytes(shareCanvas)], "marvel-passport-" + SHARE[shareFormat].file + ".png", { type: "image/png" });
+            const stats = gather();
+            const data = {
+                files: [file], title: "My Marvel passport",
+                text: "I'm " + (/^[AEIOU]/i.test(RANKS[stats.rank][0]) ? "an " : "a ") + RANKS[stats.rank][0] + " with " +
+                    stats.stamps.filter(function (s) { return s.done; }).length + " stamps in my Marvel fan passport. #MarvelPassport #MyMarvelPassport " + SHARE_URL
+            };
+            try {
+                if (navigator.canShare(data)) {
+                    await navigator.share(data);
+                } else {
+                    shareState.textContent = "Your browser cannot share pictures from here. Use Save the picture instead.";
+                }
+            } catch (error) {
+                // Closing the share sheet is not an error.
+            }
+        });
+
+        const shareSection = el("div", { className: "share" },
+            el("h3", { textContent: "Share your passport" }),
+            el("p", { className: "hint", textContent: "Make a picture for Instagram Stories, X (Twitter) or a square post. It shows your rank, your passport and your stamps, with #MarvelPassport on it." }),
+            el("div", { className: "share-formats", role: "group" }, ...shareChips),
+            shareState, shareOut);
+
         panel.append(
             wrap,
             note,
-            el("div", { className: "passport-controls" },
-                el("div", { className: "field" }, el("label", { htmlFor: "pp-name", textContent: "Name" }), nameInput),
-                el("div", { className: "field" }, el("label", { htmlFor: "pp-hero", textContent: "Hero on the passport" }), heroSelect),
-                el("div", { className: "field" }, el("span", { textContent: "Cover colour" }), el("div", { className: "swatches" }, ...swatches)),
-                photoInput),
-            el("div", { className: "passport-controls" },
-                el("div", { className: "field" }, el("label", { htmlFor: "pp-page", textContent: "Page to save" }), pageSelect)),
-            el("div", { className: "passport-buttons" }, downloadButton, zipButton),
-            el("p", { className: "hint", textContent: "Select the cover to open the passport. Select the right page to turn forward and the left page to go back, or use the arrow keys. Select a stamp to see how to earn it, or the photo to use your own. Your rank grows as you mark movies and series as watched." }));
+            el("p", { className: "hint", textContent: "Select the cover to open the passport. Select the right page to turn forward and the left page to go back, or use the arrow keys. Select a stamp to see how to earn it, or the photo to use your own. Your rank grows as you mark movies and series as watched." }),
+            el("div", { className: "pp-section" },
+                el("h3", { textContent: "Your details" }),
+                el("div", { className: "passport-controls" },
+                    el("div", { className: "field" }, el("label", { htmlFor: "pp-name", textContent: "Name" }), nameInput),
+                    el("div", { className: "field" }, el("label", { htmlFor: "pp-country", textContent: "Country (place of issue)" }), countryBox),
+                    el("div", { className: "field" }, el("label", { htmlFor: "pp-hero", textContent: "Hero on the passport" }), heroSelect),
+                    el("div", { className: "field" }, el("span", { textContent: "Cover colour" }), el("div", { className: "swatches" }, ...swatches)),
+                    photoInput)),
+            el("div", { className: "pp-section" },
+                el("h3", { textContent: "Save your passport" }),
+                el("div", { className: "save-row" },
+                    el("div", { className: "field" }, el("label", { htmlFor: "pp-page", textContent: "Page to save" }), pageSelect),
+                    downloadButton, zipButton)),
+            shareSection);
         size();
         paint(false);
         window.addEventListener("storage", function () { paint(false); });

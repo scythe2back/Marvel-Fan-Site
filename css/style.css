@@ -2371,7 +2371,10 @@ main {
 .fz-panel select,
 .fz-panel input[type="text"],
 .fz-panel input[type="search"] {
+    box-sizing: border-box;
+    width: 100%;
     max-width: 100%;
+    min-height: 44px;
     padding: 9px 14px;
     background: var(--surface-solid);
     border: 1px solid var(--line);
@@ -3177,9 +3180,26 @@ main {
 
 .passport-controls {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 14px;
-    margin-top: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px 18px;
+    align-items: start;
+}
+
+.save-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 14px;
+    align-items: flex-end;
+}
+
+.save-row .field {
+    flex: 1 1 240px;
+    max-width: 360px;
+}
+
+.save-row .button {
+    flex: none;
+    min-height: 44px;
 }
 
 .field {
@@ -3192,7 +3212,9 @@ main {
 
 .swatches {
     display: flex;
-    gap: 8px;
+    gap: 10px;
+    align-items: center;
+    min-height: 44px;
 }
 
 .swatch {
@@ -3214,6 +3236,19 @@ main {
 @media (max-width: 760px) {
     .pp-slider {
         width: 200%;
+    }
+
+    .share-out {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .share-out[data-format="story"] .share-image {
+        max-height: 460px;
+    }
+
+    .save-row .field {
+        flex-basis: 100%;
+        max-width: none;
     }
 }
 
@@ -3551,6 +3586,294 @@ main {
 .passport-wrap:focus-visible {
     outline: 3px solid var(--gold);
     outline-offset: 4px;
+}
+
+/* Share pictures: three fixed sizes, drawn off screen and saved as pictures */
+/* Groups under the passport: details, saving and sharing */
+.pp-section {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.pp-section h3,
+.share h3 {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+}
+
+.share {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.share > .hint {
+    margin: 0 0 14px;
+}
+
+.share-formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.share-formats .chip[aria-pressed="true"] {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+}
+
+.share-status {
+    margin: 0;
+}
+
+.share-status:empty {
+    display: none;
+}
+
+.share-out {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    margin-top: 4px;
+}
+
+.share-out[hidden] {
+    display: none;
+}
+
+.share-image {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+}
+
+.share-out[data-format="story"] .share-image {
+    max-height: 520px;
+}
+
+.share-out[data-format="x"] .share-image {
+    max-width: 520px;
+}
+
+.share-out[data-format="square"] .share-image {
+    max-width: 400px;
+}
+
+.share-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 4px;
+}
+
+.share-side p {
+    margin: 0;
+}
+
+.share-info {
+    font-weight: 600;
+}
+
+.share-side .passport-buttons {
+    margin: 0;
+}
+
+.pp-share {
+    position: absolute;
+    top: 0;
+    left: -20000px;
+    overflow: hidden;
+    color: #fff;
+    font-family: var(--font-body);
+}
+
+.pp-share.is-story { width: 1080px; height: 1920px; }
+.pp-share.is-x { width: 1600px; height: 900px; }
+.pp-share.is-square { width: 1080px; height: 1080px; }
+
+.pp-share > * {
+    position: absolute;
+    margin: 0;
+}
+
+.sh-bg {
+    top: 0;
+    left: 0;
+}
+
+.sh-top {
+    color: #f3d37a;
+    font-family: var(--font-display);
+    letter-spacing: 0.3em;
+}
+
+.sh-title {
+    line-height: 1;
+}
+
+.sh-title span {
+    display: block;
+    height: 1.2em;
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    line-height: 1.2;
+}
+
+.sh-title b {
+    display: block;
+    height: 1.2em;
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.sh-sub {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+}
+
+.sh-cover .pp-cover,
+.sh-page .pp-page {
+    width: calc(var(--u) * 100);
+    border: 2px solid rgba(0, 0, 0, 0.4);
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.sh-cover .pp-cover {
+    background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 55%),
+        linear-gradient(135deg, var(--ink), #0b0b12 125%);
+}
+
+.sh-page .pp-page {
+    background:
+        var(--paper-grain),
+        linear-gradient(180deg, #f7f1df, #eee4c9);
+}
+
+.sh-page .pp-page::before {
+    display: none;
+}
+
+.sh-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        var(--paper-grain),
+        linear-gradient(180deg, #f7f1df, #eee4c9);
+    border: 2px solid rgba(0, 0, 0, 0.35);
+    border-radius: 18px;
+}
+
+.sh-stamp {
+    flex: none;
+    transform: rotate(var(--tilt));
+}
+
+.sh-stamp svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.sh-tags {
+    color: #f3d37a;
+    font-weight: 700;
+}
+
+.sh-credit {
+    color: rgba(255, 255, 255, 0.78);
+    font-weight: 500;
+}
+
+/* Instagram Story */
+.is-story .sh-top { top: 80px; right: 0; left: 0; font-size: 40px; text-align: center; }
+.is-story .sh-title { top: 168px; left: 40px; }
+.is-story .sh-sub { top: 496px; right: 0; left: 0; font-size: 38px; text-align: center; }
+.is-story .sh-cover { --u: 6.6px; top: 640px; left: 330px; transform: rotate(6deg); }
+.is-story .sh-page { --u: 6.6px; top: 590px; left: 200px; transform: rotate(-4deg); }
+.is-story .sh-strip { top: 1440px; left: 70px; width: 940px; height: 250px; }
+.is-story .sh-stamp { width: 190px; margin: 0 -6px; }
+.is-story .sh-cta { top: 1708px; }
+.is-story .sh-tags { top: 1800px; right: 0; left: 0; font-size: 32px; text-align: center; }
+.is-story .sh-credit { top: 1836px; right: 0; left: 0; font-size: 22px; text-align: center; }
+
+/* X (Twitter) post */
+.is-x .sh-top { top: 60px; left: 830px; font-size: 30px; }
+.is-x .sh-title { top: 112px; left: 830px; }
+.is-x .sh-sub { top: 408px; left: 830px; width: 730px; font-size: 28px; }
+.is-x .sh-cover { --u: 5.6px; top: 100px; left: 190px; transform: rotate(6deg); }
+.is-x .sh-page { --u: 5.6px; top: 60px; left: 70px; transform: rotate(-4deg); }
+.is-x .sh-strip { top: 470px; left: 830px; width: 730px; height: 200px; }
+.is-x .sh-stamp { width: 118px; margin: 0 -6px; }
+.is-x .sh-cta { top: 706px; left: 830px; }
+.is-x .sh-tags { top: 780px; left: 830px; font-size: 26px; }
+.is-x .sh-credit { top: 822px; left: 830px; font-size: 19px; }
+
+/* Square post */
+.is-square .sh-top { top: 60px; left: 650px; font-size: 20px; }
+.is-square .sh-title { top: 98px; left: 650px; }
+.is-square .sh-sub { top: 336px; left: 650px; width: 380px; font-size: 22px; }
+.is-square .sh-cover { --u: 5.4px; top: 215px; left: 100px; transform: rotate(6deg); }
+.is-square .sh-page { --u: 5.4px; top: 170px; left: 30px; transform: rotate(-4deg); }
+.is-square .sh-strip { top: 410px; left: 650px; width: 380px; height: 170px; }
+.is-square .sh-stamp { width: 100px; margin: 0 -5px; }
+.is-square .sh-cta { top: 640px; left: 650px; }
+.is-square .sh-tags { top: 716px; left: 650px; font-size: 20px; }
+.is-square .sh-credit { top: 988px; right: 0; left: 0; font-size: 19px; text-align: center; }
+
+/* The country field: a styled list of suggestions under the box */
+.combo {
+    position: relative;
+}
+
+.combo-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    z-index: 30;
+    max-height: 264px;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    background: var(--surface-solid);
+    border: 1px solid var(--red);
+    border-radius: 12px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    list-style: none;
+}
+
+.combo-list[hidden] {
+    display: none;
+}
+
+.combo-list li {
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.combo-list li:hover,
+.combo-list li.is-active {
+    background: rgba(var(--red-rgb), 0.28);
 }
 
 @keyframes laminate {
