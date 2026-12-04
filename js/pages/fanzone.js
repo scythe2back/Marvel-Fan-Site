@@ -86,9 +86,16 @@
     // Doom's own emblem: on the passport's cover and pages and in the Doomsday stamps.
     const DOOM_MARK = "assets/images/brand/doom-emblem.webp";
     const DOOM_STAMP_URI = "data:image/png;base64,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";
+    // Rank comes from XP, points earned for everything you do on the site (see gather). The number is the XP needed.
     const RANKS = DOOM
-        ? [["Subject", 0], ["Envoy", 10], ["Enforcer", 25], ["Royal Guard", 40], ["Doom's Chosen", 60]]
-        : [["Recruit", 0], ["Agent", 10], ["Defender", 25], ["Avenger", 40], ["Cosmic Guardian", 60]];
+        ? [["Subject", 0], ["Servant", 40], ["Envoy", 120], ["Courtier", 250], ["Enforcer", 420], ["Royal Guard", 650],
+            ["Commander", 950], ["Marshal", 1300], ["Doom's Chosen", 1800], ["Heir of Doom", 2400]]
+        : [["Recruit", 0], ["Rookie", 40], ["Agent", 120], ["Operative", 250], ["Defender", 420], ["Avenger", 650],
+            ["Champion", 950], ["Sentinel", 1300], ["Cosmic Guardian", 1800], ["Living Legend", 2400]];
+    // The higher ranks give the cover a gold edge.
+    function coverTier(rank) {
+        return rank >= 9 ? "top" : rank >= 6 ? "high" : "";
+    }
     const COLOURS = [["Red", "#b3121a"], ["Blue", "#1d4aa6"], ["Green", "#1a5c27"], ["Purple", "#5b2c96"], ["Gold", "#7a4f06"]];
 
     // One drawing for each badge (24 by 24, drawn with a line).
@@ -355,16 +362,31 @@
             done: stamps.every(function (stamp) { return stamp.done; }),
             how: "Earn every other stamp (" + stamps.filter(function (stamp) { return stamp.done; }).length + " of " + stamps.length + " so far)."
         });
-        let rank = 0;
-        RANKS.forEach(function (row, index) { if (watched >= row[1]) { rank = index; } });
         // A stamp that can only be earned while Doomsday is on. Once earned it stays for good.
         const doomEarned = Boolean(store.read("marvel-stamps", {}).doomsday);
         const doomStamp = DOOM || doomEarned ? {
             id: "doomsday", name: "Doomsday Day-One", done: doomEarned,
             how: "Open your passport during the Doomsday event, December 18 to January 1. Once you have it, it is yours to keep."
         } : null;
+        // XP: each area has its own value, and some are capped so no single activity can carry the whole rank.
+        const stampXp = stamps.reduce(function (sum, stamp) { return sum + (stamp.done ? (stamp.id === "grand" ? 200 : 30) : 0); }, 0) + (doomEarned ? 30 : 0);
+        const everShared = typeof shared === "object" ? Object.keys(shared).some(function (key) { return shared[key]; }) : Boolean(shared);
+        const xpRows = [
+            ["Watching", watched * 10, released.length * 10],
+            ["Reading", read * 15, lists.comics.items.length * 15],
+            ["Rating and saving", rated.length * 3 + favourites * 2, 250],
+            ["Games and quiz", Math.min(tiers, 100) + Math.min(picks, 60) + Math.min(guess.best * 3, 60) + heroesMatched * 10, 320],
+            ["Marathon", Math.min(marathon, 40), 40],
+            ["Cameos", cameos * 25, total * 25],
+            ["Regular visits", Math.min(days * 5, 100), 100],
+            ["Stamps", stampXp, (stamps.length - 1) * 30 + 230],
+            ["Passport", (saved.name ? 10 : 0) + (saved.photo ? 10 : 0) + (saved.country ? 10 : 0) + (everShared ? 20 : 0) + (store.read("marvel-saved", false) ? 20 : 0), 70]
+        ];
+        const xp = xpRows.reduce(function (sum, row) { return sum + row[1]; }, 0);
+        let rank = 0;
+        RANKS.forEach(function (row, index) { if (xp >= row[1]) { rank = index; } });
         return {
-            doomStamp: doomStamp,
+            doomStamp: doomStamp, xp: xp, xpRows: xpRows,
             watched: watched, read: read, favourites: favourites, rated: rated, quiz: quiz, stamps: stamps, rank: rank,
             cameos: cameos, cameoTotal: total, tiers: tiers, guessBest: guess.best, picks: picks, marathon: marathon
         };
@@ -565,6 +587,7 @@
         if (HAS_DOOM_PAGE) {
             PLAN.push({ name: "Doomsday page", make: function (s, h, i) { return doomPage(s, i); } });
         }
+        PLAN.push({ name: "Service record", make: function (s) { return servicePage(s); } });
         PLAN.push({ name: "Records", make: function (s) { return recordsPage(s); } });
         if (PLAN.length % 2 === 1) {
             PLAN.push({ name: "Notes", make: function () { return notesPage(); } });
@@ -618,7 +641,17 @@
                 el("span", { className: "pp-chip", innerHTML: CHIP }),
                 el("span", { className: "pp-cover-small pp-foil", textContent: DOOM ? "Doomsday edition" : "Fan-made edition" }));
             cover.style.setProperty("--ink", inkColour());
+            setTier(cover, gather().rank);
             return cover;
+        }
+
+        function setTier(cover, rank) {
+            const tier = coverTier(rank);
+            if (tier) {
+                cover.dataset.tier = tier;
+            } else {
+                delete cover.dataset.tier;
+            }
         }
 
         // A large, faint emblem behind the printing on a page.
@@ -740,10 +773,35 @@
             return holder;
         }
 
+        // Selecting the rank shows the whole ladder.
+        function rankField(name, stats, interactive) {
+            const box = field("Rank", name);
+            box.dataset.rank = "1";
+            if (interactive) {
+                const show = function () {
+                    note.textContent = "Ranks, by XP: " + RANKS.map(function (row, index) {
+                        return (index === stats.rank ? "[" + row[0] + "]" : row[0]) + " " + row[1];
+                    }).join(", ") + ". You have " + stats.xp + " XP.";
+                };
+                box.classList.add("is-tappable");
+                box.setAttribute("role", "button");
+                box.tabIndex = 0;
+                box.addEventListener("click", show);
+                box.addEventListener("keydown", function (event) {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        show();
+                    }
+                });
+            }
+            return box;
+        }
+
         function identityPage(stats, hero, interactive) {
             const rank = RANKS[stats.rank];
             const next = RANKS[stats.rank + 1];
-            const into = next ? (stats.watched - rank[1]) / (next[1] - rank[1]) : 1;
+            const into = next ? (stats.xp - rank[1]) / (next[1] - rank[1]) : 1;
             const meter = el("div", { className: "pp-meter" }, el("i", {}));
             meter.firstChild.style.width = Math.round(into * 100) + "%";
             const number = passportNumber(profile.name, profile.issued);
@@ -760,7 +818,7 @@
                     el("div", { className: "pp-fields" },
                         field("Surname / Name", profile.name || "Fan"),
                         field("Nationality", DOOM ? "Latveria" : "Earth-616"),
-                        field("Rank", rank[0]),
+                        rankField(rank[0], stats, interactive),
                         field("Favorite hero", hero.title))),
                 el("div", { className: "pp-row3" },
                     field("Date of issue", prettyDate(profile.issued)),
@@ -774,7 +832,9 @@
                     el("div", {}, el("b", { textContent: String(stats.read) }), el("span", { textContent: "comics read" })),
                     el("div", {}, el("b", { textContent: String(stats.favourites) }), el("span", { textContent: "favorites" }))),
                 meter,
-                el("p", { className: "pp-next", textContent: next ? "Next rank: " + next[0] + ", at " + next[1] + " titles" : "Top rank reached." }),
+                el("p", { className: "pp-next", textContent: next
+                    ? stats.xp + " XP · " + (next[1] - stats.xp) + " more for " + next[0]
+                    : "Top rank reached · " + stats.xp + " XP" }),
                 el("div", { className: "pp-sign" },
                     el("span", { className: "pp-signature", textContent: profile.name || "Fan" }),
                     el("small", { textContent: "Holder's signature" })),
@@ -819,6 +879,30 @@
                 page.append(wrap);
             });
             return page;
+        }
+
+        // Where your rank comes from, area by area.
+        function servicePage(stats) {
+            const rank = RANKS[stats.rank];
+            const next = RANKS[stats.rank + 1];
+            const meter = el("div", { className: "pp-meter" }, el("i", {}));
+            meter.firstChild.style.width = Math.round((next ? (stats.xp - rank[1]) / (next[1] - rank[1]) : 1) * 100) + "%";
+            return el("div", { className: "pp-page pp-service" },
+                guilloche("g1", printInk()), guilloche("g2", printInk()), watermark(),
+                el("div", { className: "pp-top" },
+                    el("span", { className: "pp-word", textContent: "Service record" }),
+                    el("span", { className: "pp-meta", textContent: "Page " + pageNo("Service record") })),
+                el("div", { className: "pp-bignum" },
+                    el("b", { textContent: String(stats.xp) }),
+                    el("span", { textContent: "XP · " + rank[0] + " · rank " + (stats.rank + 1) + " of " + RANKS.length })),
+                meter,
+                el("p", { className: "pp-next", textContent: next ? (next[1] - stats.xp) + " XP to " + next[0] : "You have reached the top rank." }),
+                el("h5", { textContent: "Where it comes from" }),
+                el("ul", { className: "pp-xp" }, ...stats.xpRows.map(function (row) {
+                    const bar = el("i", {});
+                    bar.style.width = Math.min(100, Math.round(row[1] / Math.max(1, row[2]) * 100)) + "%";
+                    return el("li", {}, el("span", { textContent: row[0] }), el("div", { className: "pp-xpbar" }, bar), el("b", { textContent: String(row[1]) }));
+                })));
         }
 
         function recordsPage(stats) {
@@ -1057,6 +1141,16 @@
             const stats = gather();
             const hero = heroFor(stats);
 
+            // A new rank is celebrated once. The first visit just records where you stand.
+            const reached = store.read("marvel-rank", null);
+            if (reached === null) {
+                store.write("marvel-rank", stats.rank);
+            } else if (stats.rank > reached) {
+                store.write("marvel-rank", stats.rank);
+                celebrate.push("rank:" + stats.rank);
+            }
+            setTier(cover, stats.rank);
+
             // Remember when each stamp was earned; new ones are celebrated once.
             stats.stamps.forEach(function (stamp) {
                 if (stamp.done && !earnedOn[stamp.id]) {
@@ -1143,8 +1237,9 @@
 
             book.classList.toggle("is-open", state.s >= 0);
             baseRight.classList.toggle("is-shown", state.s === LEAVES);
+            const newStamps = celebrate.filter(function (id) { return id.indexOf("rank:") !== 0; }).length;
             newRibbon.hidden = !celebrate.length || state.s !== -1;
-            newRibbon.textContent = celebrate.length ? celebrate.length + " new stamp" + (celebrate.length === 1 ? "" : "s") + "!" : "";
+            newRibbon.textContent = newStamps ? newStamps + " new stamp" + (newStamps === 1 ? "" : "s") + "!" : celebrate.length ? "New rank!" : "";
             // The booklet can be reached with the keyboard once it is open (arrow keys turn the pages).
             wrap.tabIndex = state.s >= 0 ? 0 : -1;
             if (state.s >= 0) {
@@ -1232,8 +1327,14 @@
             if (!celebrate.length) {
                 return;
             }
-            const names = celebrate.slice();
+            const all = celebrate.slice();
             celebrate = [];
+            const promo = all.filter(function (id) { return id.indexOf("rank:") === 0; }).map(function (id) { return Number(id.slice(5)); }).pop();
+            const names = all.filter(function (id) { return id.indexOf("rank:") !== 0; });
+            if (!names.length) {
+                promote(promo, 0);
+                return;
+            }
             const first = gather().stamps.findIndex(function (s) { return s.id === names[0]; });
             const list = states();
             // Page number j in the booklet (0 is the data page) sits on the front of leaf j/2 when j is even, else on the back of the leaf before.
@@ -1258,13 +1359,37 @@
                     }
                 }, delay + 300 + index * 1100);
             });
+            if (promo !== undefined) {
+                promote(promo, delay + 300 + names.length * 1100 + 400);
+            }
+        }
+
+        // A new rank: back to the data page, where the rank is stamped with a flash and a notice.
+        function promote(index, wait) {
+            const target = states().findIndex(function (state) { return state.s === 0 && (wide.matches || state.side === "R"); });
+            setTimeout(function () {
+                const moved = target !== -1 && target !== pos;
+                if (moved) {
+                    goTo(target);
+                }
+                setTimeout(function () {
+                    const field = book.querySelector(".pp-field[data-rank]");
+                    if (field) {
+                        field.classList.remove("is-promoted");
+                        void field.offsetWidth;
+                        field.classList.add("is-promoted");
+                        window.Burst(field, 22);
+                    }
+                    window.Toast.show(DOOM ? "By decree of Doom: you are now " + RANKS[index][0] : "Promoted to " + RANKS[index][0] + "!", { big: true });
+                }, moved ? 1200 : 200);
+            }, wait);
         }
 
         const instructions = el("p", { className: "hint" });
         function setInstructions() {
             instructions.textContent = wide.matches
-                ? "Select the cover to open the passport. Select the right page to turn forward and the left page to go back, or use the arrow keys. Select a stamp to see how to earn it, or the photo to use your own. Your rank grows as you mark movies and series as watched."
-                : "Tap the cover to open the passport. Tap a page or swipe left to turn forward, and tap the left edge or swipe right to go back. Tap a stamp to see how to earn it, or the photo to use your own. Your rank grows as you mark movies and series as watched.";
+                ? "Select the cover to open the passport. Select the right page to turn forward and the left page to go back, or use the arrow keys. Select a stamp to see how to earn it, or the photo to use your own. Your rank grows with XP from everything you do: watching, reading, rating, games, cameos and stamps. Select the rank to see the ladder."
+                : "Tap the cover to open the passport. Tap a page or swipe left to turn forward, and tap the left edge or swipe right to go back. Tap a stamp to see how to earn it, or the photo to use your own. Your rank grows with XP from everything you do: watching, reading, rating, games, cameos and stamps. Select the rank to see the ladder.";
         }
         setInstructions();
 
@@ -1708,7 +1833,7 @@
                 el("div", { className: "sh-page" }, identityPage(stats, hero, false)),
                 el("p", { className: "sh-top", textContent: DOOM ? (format === "square" ? "DOOMSDAY EDITION" : "KINGDOM OF LATVERIA · DOOMSDAY EDITION") : (format === "square" ? "MARVEL FAN PASSPORT" : "MARVEL FAN PASSPORT · EARTH-616") }),
                 title,
-                el("p", { className: "sh-sub", textContent: stats.watched + " titles watched · " + counts.earned + " of " + counts.total + " stamps" + (format === "square" ? "" : country) }),
+                el("p", { className: "sh-sub", textContent: "Rank " + (stats.rank + 1) + " of " + RANKS.length + " · " + stats.xp + " XP · " + counts.earned + " of " + counts.total + " stamps" + (format === "square" ? "" : country) }),
                 strip,
                 cta,
                 el("p", { className: "sh-tags", textContent: DOOM ? "#DoomsdayPassport  #MarvelPassport" : "#MarvelPassport  #MyMarvelPassport" }),

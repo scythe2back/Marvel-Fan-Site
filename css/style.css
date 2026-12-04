@@ -3016,6 +3016,102 @@ main {
     letter-spacing: 0.1em;
 }
 
+/* Service record page and the rank */
+.pp-bignum {
+    position: relative;
+    margin: calc(var(--u) * 2) 0 calc(var(--u) * 2);
+}
+
+.pp-bignum b {
+    display: block;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: calc(var(--u) * 14);
+    font-weight: 400;
+    line-height: 1;
+}
+
+.pp-bignum span {
+    color: #4a4434;
+    font-size: max(9px, calc(var(--u) * 2.3));
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.pp-xp {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pp-xp li {
+    display: grid;
+    grid-template-columns: 37% 1fr 12%;
+    align-items: center;
+    gap: calc(var(--u) * 2);
+    padding: calc(var(--u) * 0.9) 0;
+    border-bottom: 1px dotted rgba(0, 0, 0, 0.35);
+    font-size: max(10px, calc(var(--u) * 2.6));
+}
+
+.pp-xp b {
+    color: var(--ink);
+    text-align: right;
+}
+
+.pp-xpbar {
+    height: calc(var(--u) * 1.3);
+    background: #ddd3b6;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.pp-xpbar i {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+}
+
+.pp-field.is-tappable {
+    cursor: pointer;
+}
+
+.pp-field.is-tappable:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+.pp-field.is-promoted b {
+    animation: rank-thump 1s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+@keyframes rank-thump {
+    0% {
+        opacity: 0;
+        transform: scale(2.2);
+    }
+    55% {
+        opacity: 1;
+        transform: scale(0.92);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Higher ranks put a gold edge on the cover */
+.pp-book .pp-cover[data-tier]::before,
+.pp-export .pp-cover[data-tier]::before,
+.pp-share .pp-cover[data-tier]::before {
+    border-color: #f2c94c;
+}
+
+.pp-book .pp-cover[data-tier="top"]::before {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 0 18px rgba(242, 201, 76, 0.45);
+}
+
 .pp-faces {
     position: relative;
     display: flex;
@@ -4101,6 +4197,24 @@ main {
     background: var(--glow);
 }
 
+.is-doom .pp-bignum b,
+.is-doom .pp-xp b {
+    color: var(--glow);
+}
+
+.is-doom .pp-bignum span,
+.is-doom .pp-xp li {
+    color: #dcefe3;
+}
+
+.is-doom .pp-xpbar {
+    background: #26362e;
+}
+
+.is-doom .pp-xpbar i {
+    background: var(--glow);
+}
+
 .is-doom .pp-signature,
 .is-doom .pp-decree-sign {
     color: #9fffc4;
@@ -4124,6 +4238,7 @@ main {
 
 .is-doom .pp-top5 li,
 .is-doom .pp-log li,
+.is-doom .pp-xp li,
 .is-doom .pp-lines li {
     border-bottom-color: rgba(125, 255, 176, 0.28);
 }
