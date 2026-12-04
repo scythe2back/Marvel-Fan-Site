@@ -998,18 +998,22 @@
 
         // Which pages can be seen in each state, so the others cannot be reached by keyboard.
 
-        function paint(turned) {
-            // The Day-One stamp is pressed the first time the passport is opened while Doomsday is on.
+        // The Day-One stamp is pressed the first time the passport is opened while Doomsday is on.
+        function pressDoomStamp() {
             if (DOOM && pos >= 1 && !earnedOn.doomsday) {
                 earnedOn.doomsday = isoToday();
                 store.write("marvel-stamps", earnedOn);
                 celebrate.push("doomsday");
+                return true;
             }
+            return false;
+        }
+
+        // The pages are built only when something they show has changed. Turning a page just moves them,
+        // which keeps the animation smooth, because nothing is rebuilt or redrawn while it runs.
+        function renderContent() {
             const stats = gather();
             const hero = heroFor(stats);
-            const list = states();
-            pos = Math.max(0, Math.min(list.length - 1, pos));
-            const state = list[pos];
 
             // Remember when each stamp was earned; new ones are celebrated once.
             stats.stamps.forEach(function (stamp) {
@@ -1031,15 +1035,39 @@
                 faces["l" + i].back.replaceChildren(sides[i * 2 + 1] || "");
             }
             baseRight.replaceChildren(endpaper([DOOM ? "Doomsday edition" : "Fan-made keepsake", "Not affiliated with or endorsed by Marvel."]));
+            if (shareCanvas && typeof shareImage !== "undefined") {
+                shareCanvas = null;
+                shareOut.hidden = true;
+                shareState.textContent = "Your passport changed. Pick a format to make a fresh picture.";
+            }
+            swatches.forEach(function (button, index) { button.setAttribute("aria-pressed", String(index === profile.colour)); });
+            book.style.setProperty("--ink", inkColour());
+            wrap.style.setProperty("--ink", inkColour());
+        }
+
+        let movingTimer = 0;
+        let lastShift = "";
+
+        function layout(turned) {
+            if (pressDoomStamp()) {
+                renderContent();
+            }
+            const list = states();
+            pos = Math.max(0, Math.min(list.length - 1, pos));
+            const state = list[pos];
+            let moved = false;
 
             ["cover"].concat(Array.from({ length: LEAVES }, function (_, i) { return "l" + i; })).forEach(function (name, index) {
                 const flipped = state.s >= index;
                 const was = faces[name].leaf.classList.contains("is-flipped");
                 faces[name].leaf.classList.toggle("is-flipped", flipped);
-                if (was !== flipped && turned !== false) {
-                    const node = faces[name].leaf;
-                    node.classList.add("is-turning");
-                    setTimeout(function () { node.classList.remove("is-turning"); }, 1200);
+                if (was !== flipped) {
+                    moved = true;
+                    if (turned !== false) {
+                        const node = faces[name].leaf;
+                        node.classList.add("is-turning");
+                        setTimeout(function () { node.classList.remove("is-turning"); }, 1200);
+                    }
                 }
             });
             // Only the pages in view can be reached by keyboard.
@@ -1057,20 +1085,24 @@
             } else {
                 shift = state.side === "L" ? 0 : -50;
             }
-            slider.style.transform = "translateX(" + shift + "%)";
+            const shiftText = "translateX(" + shift + "%)";
+            if (shiftText !== lastShift) {
+                moved = true;
+                lastShift = shiftText;
+            }
+            slider.style.transform = shiftText;
 
-            wrap.style.setProperty("--ink", inkColour());
-            book.style.setProperty("--ink", inkColour());
+            // While things move, the slow decorative animations pause and the browser is told what will change.
+            if (moved && turned !== false) {
+                wrap.classList.add("is-moving");
+                clearTimeout(movingTimer);
+                movingTimer = setTimeout(function () { wrap.classList.remove("is-moving"); }, 1300);
+            }
+
             book.classList.toggle("is-open", state.s >= 0);
             baseRight.classList.toggle("is-shown", state.s === LEAVES);
-            if (shareCanvas && typeof shareImage !== "undefined") {
-                shareCanvas = null;
-                shareOut.hidden = true;
-                shareState.textContent = "Your passport changed. Pick a format to make a fresh picture.";
-            }
             newRibbon.hidden = !celebrate.length || state.s !== -1;
             newRibbon.textContent = celebrate.length ? celebrate.length + " new stamp" + (celebrate.length === 1 ? "" : "s") + "!" : "";
-            swatches.forEach(function (button, index) { button.setAttribute("aria-pressed", String(index === profile.colour)); });
             // The booklet can be reached with the keyboard once it is open (arrow keys turn the pages).
             wrap.tabIndex = state.s >= 0 ? 0 : -1;
             if (state.s >= 0) {
@@ -1083,6 +1115,13 @@
             if (state.s !== -1 && celebrate.length) {
                 setTimeout(celebrateNew, 0);
             }
+        }
+
+        // Everything: used when what the pages show has changed.
+        function paint(turned) {
+            pressDoomStamp();
+            renderContent();
+            layout(turned);
         }
 
         // Doomsday: opening the cover sends up a pulse of green light and a few embers.
@@ -1114,7 +1153,7 @@
                 ignite();
             }
             pos = target;
-            paint(true);
+            layout(true);
         }
 
         function closeBook() {
@@ -1130,7 +1169,7 @@
                 while (pos > 0 && list[pos].s === here) {
                     pos -= 1;
                 }
-                paint(true);
+                layout(true);
             }, 520);
         }
 
@@ -1167,6 +1206,14 @@
             });
         }
 
+        const instructions = el("p", { className: "hint" });
+        function setInstructions() {
+            instructions.textContent = wide.matches
+                ? "Select the cover to open the passport. Select the right page to turn forward and the left page to go back, or use the arrow keys. Select a stamp to see how to earn it, or the photo to use your own. Your rank grows as you mark movies and series as watched."
+                : "Tap the cover to open the passport. Tap a page or swipe left to turn forward, and tap the left edge or swipe right to go back. Tap a stamp to see how to earn it, or the photo to use your own. Your rank grows as you mark movies and series as watched.";
+        }
+        setInstructions();
+
         // Everything inside is sized from the width of one page.
         function size() {
             book.style.setProperty("--u", book.clientWidth / 200 + "px");
@@ -1177,7 +1224,8 @@
         wide.addEventListener("change", function () {
             pos = Math.min(pos, states().length - 1);
             size();
-            paint(false);
+            setInstructions();
+            layout(false);
         });
 
         cover.addEventListener("click", function () { goTo(1); });
@@ -1214,7 +1262,7 @@
         book.addEventListener("click", function (event) {
             const state = states()[pos];
             // Stamps, the photo and its remove button do their own thing; the cover has its own handler.
-            if (state.s === -1 || event.target.closest("button, a, input, select, .pp-cover")) {
+            if (Date.now() - swipedAt < 500 || state.s === -1 || event.target.closest("button, a, input, select, .pp-cover")) {
                 return;
             }
             const box = book.getBoundingClientRect();
@@ -1225,6 +1273,30 @@
                 turn((event.clientX - left) / (box.width / 2) < 0.3 ? -1 : 1);
             }
         });
+
+        // Swipe sideways to turn a page (phones and tablets).
+        let touchX = null;
+        let touchY = 0;
+        let swipedAt = 0;
+        book.addEventListener("touchstart", function (event) {
+            if (event.touches.length === 1) {
+                touchX = event.touches[0].clientX;
+                touchY = event.touches[0].clientY;
+            }
+        }, { passive: true });
+        book.addEventListener("touchend", function (event) {
+            if (touchX === null) {
+                return;
+            }
+            const touch = event.changedTouches[0];
+            const dx = touch.clientX - touchX;
+            const dy = touch.clientY - touchY;
+            touchX = null;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5 && states()[pos].s !== -1) {
+                swipedAt = Date.now();
+                turn(dx < 0 ? 1 : -1);
+            }
+        }, { passive: true });
 
         wrap.addEventListener("keydown", function (event) {
             if (pos === 0 || event.target.closest("input, select, textarea")) {
@@ -1680,7 +1752,7 @@ text: "I'm " + (/^Doom/.test(RANKS[stats.rank][0]) ? "" : /^[AEIOU]/i.test(RANKS
         panel.append(
             wrap,
             note,
-            el("p", { className: "hint", textContent: "Select the cover to open the passport. Select the right page to turn forward and the left page to go back, or use the arrow keys. Select a stamp to see how to earn it, or the photo to use your own. Your rank grows as you mark movies and series as watched." }),
+            instructions,
             el("div", { className: "pp-section" },
                 el("h3", { textContent: "Your details" }),
                 el("div", { className: "passport-controls" },
@@ -1870,7 +1942,8 @@ text: "I'm " + (/^Doom/.test(RANKS[stats.rank][0]) ? "" : /^[AEIOU]/i.test(RANKS
             }
             pair = [first, second];
             const fighters = pair.map(function (person, index) {
-                const button = el("button", { type: "button", className: "button", textContent: "Pick " + person.title });
+                const button = el("button", { type: "button", className: "button", textContent: "Pick" });
+                button.setAttribute("aria-label", "Pick " + person.title);
                 button.addEventListener("click", function () {
                     if (locked) {
                         return;
@@ -2242,6 +2315,9 @@ text: "I'm " + (/^Doom/.test(RANKS[stats.rank][0]) ? "" : /^[AEIOU]/i.test(RANKS
             buttons[name].focus();
         }
         history.replaceState(null, "", "#" + name);
+        if (buttons[name].scrollIntoView) {
+            buttons[name].scrollIntoView({ inline: "center", block: "nearest" });
+        }
     }
 
     TABS.forEach(function (tab, index) {

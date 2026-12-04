@@ -47,7 +47,8 @@
     const topButton = document.createElement("button");
     topButton.type = "button";
     topButton.className = "button back-to-top";
-    topButton.textContent = "↑ Top";
+    topButton.innerHTML = '↑<span class="label"> Top</span>';
+    topButton.setAttribute("aria-label", "Back to top");
     topButton.hidden = true;
     document.body.appendChild(topButton);
 

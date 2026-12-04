@@ -2474,8 +2474,18 @@ main {
 }
 
 /* The leaf darkens a little as it turns, like a page passing through shadow. */
-.pp-leaf.is-turning .pp-face {
-    animation: leaf-shade 1.1s ease-in-out;
+.pp-face::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pp-leaf.is-turning .pp-face::before {
+    animation: leaf-dim 1.1s ease-in-out;
 }
 
 .pp-face > .pp-page,
@@ -2628,8 +2638,7 @@ main {
     position: absolute;
     inset: 0;
     background: linear-gradient(115deg, transparent 20%, rgba(255, 80, 160, 0.35), rgba(80, 220, 255, 0.35), rgba(255, 240, 120, 0.35), transparent 80%) 0 0 / 250% 100%;
-    mix-blend-mode: color-dodge;
-    opacity: 0.55;
+    opacity: 0.32;
     animation: holo 5s ease-in-out infinite alternate;
     pointer-events: none;
 }
@@ -2907,7 +2916,6 @@ main {
     background: none;
     border: 0;
     cursor: pointer;
-    mix-blend-mode: multiply;
     transform: rotate(var(--tilt));
 }
 
@@ -3252,9 +3260,9 @@ main {
     }
 }
 
-@keyframes leaf-shade {
+@keyframes leaf-dim {
     50% {
-        filter: brightness(0.72);
+        opacity: 0.3;
     }
 }
 
@@ -4259,6 +4267,133 @@ main {
     height: auto;
 }
 
+/* ---------- Smooth motion: only what is on screen animates, and nothing while a page is turning ---------- */
+
+.passport-wrap.is-moving .pp-slider,
+.passport-wrap.is-moving .pp-leaf {
+    will-change: transform;
+}
+
+.passport-wrap.is-moving .pp-holo,
+.passport-wrap.is-moving .pp-laminate,
+.passport-wrap.is-moving .pp-foil,
+.passport-wrap.is-moving .pp-cover::after,
+.passport-wrap.is-moving .pp-page::before {
+    animation-play-state: paused;
+}
+
+.pp-book.is-open .pp-foil,
+.pp-book.is-open .pp-cover::after {
+    animation: none;
+}
+
+.pp-book:not(.is-open) .pp-holo,
+.pp-book:not(.is-open) .pp-laminate,
+.pp-book:not(.is-open) .pp-page::before {
+    animation: none;
+}
+
+.pp-book {
+    touch-action: pan-y;
+}
+
+/* ---------- Phones ---------- */
+
+.back-to-top .label {
+    margin-left: 2px;
+}
+
+@media (max-width: 760px) {
+    .is-doom .pp-page::before,
+    .pp-laminate {
+        animation: none;
+    }
+
+    .pp-field small,
+    .pp-numbers span,
+    .pp-meta,
+    .pp-sign small {
+        font-size: max(9px, calc(var(--u) * 1.9));
+    }
+}
+
+@media (max-width: 560px) {
+    .fz-panel {
+        padding: 14px 12px;
+    }
+
+    .fz-tabs {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        margin-inline: -2px;
+        padding: 2px 2px 8px;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+    }
+
+    .fz-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .fz-tabs .chip {
+        flex: none;
+        scroll-snap-align: center;
+    }
+
+    .guess-frame {
+        max-width: 260px;
+        margin-inline: auto;
+    }
+
+    .fz-panel .vs {
+        position: relative;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        align-items: stretch;
+    }
+
+    .fz-panel .vs-mid {
+        position: absolute;
+        top: 112px;
+        left: 50%;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        margin: 0;
+        background: var(--surface-solid);
+        border: 2px solid var(--gold);
+        border-radius: 50%;
+        font-size: 1.2rem;
+        transform: translate(-50%, -50%);
+    }
+
+    .fz-panel .fighter {
+        padding: 10px 8px;
+    }
+
+    .fz-panel .fighter img {
+        width: 100%;
+    }
+
+    .fz-panel .fighter b {
+        font-size: 1.1rem;
+        text-align: center;
+    }
+
+    .back-to-top {
+        right: 12px;
+        bottom: 12px;
+        padding: 10px 14px;
+    }
+
+    .back-to-top .label {
+        display: none;
+    }
+}
+
 @keyframes laminate {
     to {
         background-position: 0 100%;
@@ -4582,7 +4717,7 @@ main {
     .pp-cover::after,
     .pp-cover-title,
     .pp-holo,
-    .pp-leaf.is-turning .pp-face,
+    .pp-leaf.is-turning .pp-face::before,
     .pp-stamp.is-new,
     .pp-stamp.is-new::after,
     .pp-ribbon {
