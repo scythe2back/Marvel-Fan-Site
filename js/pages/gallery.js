@@ -334,8 +334,8 @@
     const compareSelect = el("select", { "aria-label": "Compare with another character" });
     const compareResult = el("div", { className: "compare-result" });
     compareResult.setAttribute("aria-live", "polite");
-    const compare = el("div", { className: "details-compare" },
-        el("h3", { textContent: "Compare with" }), compareSelect, compareResult);
+    const compare = el("details", { className: "details-compare" },
+        el("summary", { textContent: "Compare with another character" }), compareSelect, compareResult);
     if (collection.name === "characters") {
         compareSelect.append(el("option", { value: "", textContent: "Choose a character…" }));
         collection.items.slice().sort(function (a, b) {
@@ -517,25 +517,83 @@
             heading.tabIndex = -1;
             heading.focus();
         });
-        compareResult.replaceChildren(faces, summary,
-            shared.length ? el("ul", {}, ...shared.slice(0, 8).map(function (title) {
+        const parts = [faces, summary];
+        if (shared.length) {
+            const list = el("ul", {}, ...shared.slice(0, 8).map(function (title) {
                 return el("li", { textContent: title.title });
-            }), shared.length > 8 ? el("li", { textContent: "and " + (shared.length - 8) + " more" }) : null) : null,
-            open);
+            }));
+            if (shared.length > 8) {
+                list.append(el("li", { textContent: "and " + (shared.length - 8) + " more" }));
+            }
+            parts.push(list);
+        }
+        parts.push(open);
+        compareResult.replaceChildren(...parts);
     }
 
     compareSelect.addEventListener("change", showComparison);
 
+    // The pop-up picture: a framed card with a glow, a few facts and a shine that
+    // follows the pointer.
+    function portraitCard(item) {
+        const art = el("div", { className: "portrait-art" }, picture(item));
+        const caption = el("div", { className: "portrait-caption" });
+        const tag = (item.subtitle || "").split(" · ")[0];
+        if (tag) {
+            caption.append(el("span", { className: "portrait-tag", textContent: tag }));
+        }
+        if (collection.name === "characters") {
+            const years = (item.appearances || []).map(findTitle).filter(Boolean).map(function (title) {
+                return title.date.slice(0, 4);
+            }).sort();
+            const stats = el("ul", { className: "portrait-stats" });
+            if (years.length) {
+                stats.append(
+                    el("li", {}, el("strong", { textContent: String(years.length) }), " titles"),
+                    el("li", {}, "since ", el("strong", { textContent: years[0] })));
+                caption.append(stats);
+            }
+        }
+        if (caption.children.length) {
+            art.append(caption);
+        }
+
+        const card = el("div", { className: "portrait-card" }, art);
+        if (item.image) {
+            const glow = el("span", { className: "portrait-glow" });
+            glow.style.backgroundImage = 'url("' + item.image + '")';
+            card.prepend(glow);
+        }
+        if (window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
+            card.addEventListener("pointermove", function (event) {
+                const box = card.getBoundingClientRect();
+                const x = (event.clientX - box.left) / box.width;
+                const y = (event.clientY - box.top) / box.height;
+                card.style.setProperty("--ry", ((x - 0.5) * 14).toFixed(1) + "deg");
+                card.style.setProperty("--rx", ((0.5 - y) * 14).toFixed(1) + "deg");
+                card.style.setProperty("--gx", (x * 100).toFixed(0) + "%");
+                card.style.setProperty("--gy", (y * 100).toFixed(0) + "%");
+            });
+            card.addEventListener("pointerleave", function () {
+                ["--rx", "--ry", "--gx", "--gy"].forEach(function (name) {
+                    card.style.removeProperty(name);
+                });
+            });
+        }
+        return card;
+    }
+
     function show(item) {
         current = item;
         compare.hidden = collection.name !== "characters";
+        compare.open = false;
         compareSelect.value = "";
         compareResult.replaceChildren();
         Array.from(compareSelect.options).forEach(function (option) {
             option.disabled = option.value === item.id;
         });
         body.classList.toggle("stacked", Boolean(item.trailer));
-        media.replaceChildren(item.trailer ? trailerFrame(item) : picture(item));
+        media.replaceChildren(item.trailer ? trailerFrame(item) : portraitCard(item));
         if (!item.trailer && media.firstChild.tagName === "IMG") {
             media.firstChild.alt = (collection.name === "comics" ? "Cover of " : "Artwork of ") + item.title;
         }
