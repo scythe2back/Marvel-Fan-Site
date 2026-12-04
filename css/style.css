@@ -4321,22 +4321,13 @@ main {
     }
 
     .fz-tabs {
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        margin-inline: -2px;
-        padding: 2px 2px 8px;
-        overflow-x: auto;
-        scroll-snap-type: x proximity;
-        scrollbar-width: none;
-    }
-
-    .fz-tabs::-webkit-scrollbar {
-        display: none;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
     }
 
     .fz-tabs .chip {
         flex: none;
-        scroll-snap-align: center;
     }
 
     .guess-frame {

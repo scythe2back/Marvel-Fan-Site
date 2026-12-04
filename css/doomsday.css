@@ -224,6 +224,18 @@ html.doom .timeline-item[data-key="movies:doomsday"] h3::after {
     text-underline-offset: 4px;
 }
 
+@media (max-width: 560px) {
+    .doom-banner {
+        gap: 2px 12px;
+        padding: 8px 12px;
+        font-size: 0.95rem;
+    }
+
+    .doom-banner strong {
+        font-size: 1.1rem;
+    }
+}
+
 .doom-banner:hover {
     color: #fff;
     filter: brightness(1.15);
