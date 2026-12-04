@@ -4394,6 +4394,31 @@ main {
     }
 }
 
+/* The finished share picture: on a phone the picture comes first and what to do with it sits underneath. */
+@media (max-width: 760px) {
+    .share .share-out {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .share .share-out .share-image {
+        max-width: 100%;
+        margin-inline: auto;
+    }
+
+    .share .share-out[data-format="story"] .share-image {
+        max-height: 480px;
+    }
+
+    .share .share-side {
+        padding-top: 0;
+    }
+
+    .share .share-side .passport-buttons {
+        flex-wrap: wrap;
+    }
+}
+
 @keyframes laminate {
     to {
         background-position: 0 100%;
