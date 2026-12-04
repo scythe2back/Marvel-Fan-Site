@@ -16,14 +16,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;600;700&amp;display=swap">
-    <link rel="stylesheet" href="css/style.css?v=10">
-    <link rel="stylesheet" href="css/doomsday.css?v=14">
+    <link rel="stylesheet" href="css/style.css?v=11">
+    <link rel="stylesheet" href="css/doomsday.css?v=15">
     <script src="js/doomsday/theme.js?v=5"></script>
     <script>document.documentElement.classList.add("js");</script>
     <script src="js/core/main.js?v=2" defer></script>
-    <script src="js/core/delight.js?v=1" defer></script>
+    <script src="js/core/delight.js?v=2" defer></script>
     <script src="js/data/characters.js?v=10" defer></script>
     <script src="js/doomsday/home.js?v=11" defer></script>
+    <script src="js/pages/daily.js?v=1" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#content">Skip to content</a>
@@ -103,6 +104,11 @@
             <div class="countdown-player">
                 <iframe class="media" title="Avengers: Doomsday Clock livestream" src="https://www.youtube.com/embed/f17J3AXVK5w?enablejsapi=1&amp;autoplay=1&amp;mute=1&amp;playsinline=1&amp;loop=1&amp;playlist=f17J3AXVK5w" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
             </div>
+        </section>
+
+        <section class="panel" id="daily" aria-labelledby="daily-title" hidden>
+            <h2 id="daily-title">Character of the day</h2>
+            <div class="daily-body"></div>
         </section>
 
         <section class="panel" data-reveal>

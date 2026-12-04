@@ -221,6 +221,49 @@
     const orderNote = el("p", { className: "order-note" });
     const progress = store.createProgress("Watched");
     const nextUp = el("p", { className: "next-up" });
+
+    // Marathon planner: how long the rest of the list takes at a chosen pace.
+    const paceSelect = el("select", { id: "pace" },
+        ...[1, 2, 3, 5, 7, 10].map(function (n) {
+            return el("option", { value: String(n), textContent: n + (n === 1 ? " title" : " titles") + " a week" });
+        }));
+    try {
+        paceSelect.value = localStorage.getItem("marvel-pace") || "3";
+    } catch (error) {
+        paceSelect.value = "3";
+    }
+    if (!paceSelect.value) {
+        paceSelect.value = "3";
+    }
+    const paceText = el("p", {});
+    paceText.setAttribute("aria-live", "polite");
+    const planLabel = el("label", { htmlFor: "pace", textContent: "Plan a marathon. My pace: " });
+    const planner = el("div", { className: "planner" }, el("div", {}, planLabel, paceSelect), paceText);
+
+    function paintPlanner() {
+        const left = entries.filter(function (entry) {
+            return entry.released && !store.done.has(entry.key);
+        }).length;
+        const pace = Number(paceSelect.value) || 3;
+        if (!left) {
+            paceText.textContent = "Nothing left to plan. You've seen everything that is out.";
+            return;
+        }
+        const weeks = Math.ceil(left / pace);
+        const finish = new Date(Date.now() + weeks * 7 * 86400000).toLocaleDateString("en-US", {
+            year: "numeric", month: "long", day: "numeric"
+        });
+        paceText.textContent = left + (left === 1 ? " title" : " titles") + " to go. At this pace you'd finish in " +
+            weeks + (weeks === 1 ? " week" : " weeks") + ", around " + finish + ".";
+    }
+    paceSelect.addEventListener("change", function () {
+        try {
+            localStorage.setItem("marvel-pace", paceSelect.value);
+        } catch (error) {
+            // The pace just isn't remembered.
+        }
+        paintPlanner();
+    });
     // "Jump to it" scrolls to the next title and lights its row up for a moment.
     let jumpTarget = null;
     const jump = el("button", { type: "button", textContent: "Jump to it" });
@@ -249,13 +292,10 @@
             const wasFinished = everythingWatched();
             store.done.toggle(entry.key);
             update();
-            const watched = store.done.has(entry.key);
-            entry.toggle.classList.remove("is-popping");
-            void entry.toggle.offsetWidth; // Lets the animation start again.
-            entry.toggle.classList.add("is-popping");
-            window.Toast.show(watched ? "Marked as watched" : "Unmarked");
-            if (watched) {
-                window.Burst(entry.toggle, 10);
+            if (store.done.has(entry.key)) {
+                entry.toggle.classList.remove("is-popping");
+                void entry.toggle.offsetWidth; // Lets the animation start again.
+                entry.toggle.classList.add("is-popping");
             }
             if (!wasFinished && everythingWatched()) {
                 window.Toast.show("You've watched everything. Avengers, assemble!", { big: true });
@@ -376,6 +416,7 @@
             return store.done.has(entry.key);
         }));
 
+        paintPlanner();
         emptyMessage.hidden = shown > 0;
         emptyMessage.textContent = counted.length
             ? "Everything here is marked as watched."
@@ -384,7 +425,7 @@
 
     root.replaceChildren(
         orderRow, orderNote, sagaRow, typeRow,
-        progress.element, nextUp, emptyMessage, timeline
+        progress.element, nextUp, planner, emptyMessage, timeline
     );
     arrange();
     update();

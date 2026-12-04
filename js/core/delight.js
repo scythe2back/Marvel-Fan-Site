@@ -1,37 +1,11 @@
-// Small touches shared by every page: a reading-progress line, short notices
-// (window.Toast), spark bursts (window.Burst), the "/" shortcut for search and a
-// gentle tilt with a shine on cards. Everything that moves stays off for visitors
-// who ask for reduced motion.
+// Shared helpers: short notices (window.Toast) and spark bursts (window.Burst),
+// both used only to celebrate finishing a whole list, plus the "/" shortcut for
+// search. Sparks stay off for visitors who ask for reduced motion.
 
 (function () {
     "use strict";
 
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    // ---------- Reading progress, drawn along the bottom edge of the header ----------
-
-    const bar = document.createElement("div");
-    bar.className = "scroll-progress";
-    bar.setAttribute("aria-hidden", "true");
-    document.body.append(bar);
-
-    let queued = false;
-
-    function paintProgress() {
-        queued = false;
-        const room = document.documentElement.scrollHeight - window.innerHeight;
-        const done = room > 0 ? Math.min(1, window.scrollY / room) : 0;
-        bar.style.transform = "scaleX(" + done.toFixed(3) + ")";
-    }
-
-    window.addEventListener("scroll", function () {
-        if (!queued) {
-            queued = true;
-            requestAnimationFrame(paintProgress);
-        }
-    }, { passive: true });
-    window.addEventListener("resize", paintProgress);
-    paintProgress();
 
     // ---------- Notices ----------
 
@@ -117,30 +91,4 @@
         }
     });
 
-    // ---------- Cards lean toward the pointer ----------
-
-    if (window.matchMedia("(hover: hover)").matches && !calm.matches) {
-        document.addEventListener("pointermove", function (event) {
-            const card = event.pointerType === "mouse" && event.target.closest && event.target.closest(".card");
-            if (!card) {
-                return;
-            }
-            const box = card.getBoundingClientRect();
-            const x = (event.clientX - box.left) / box.width;
-            const y = (event.clientY - box.top) / box.height;
-            card.style.setProperty("--ry", ((x - 0.5) * 8).toFixed(2) + "deg");
-            card.style.setProperty("--rx", ((0.5 - y) * 8).toFixed(2) + "deg");
-            card.style.setProperty("--gx", (x * 100).toFixed(0) + "%");
-            card.style.setProperty("--gy", (y * 100).toFixed(0) + "%");
-        });
-
-        document.addEventListener("pointerout", function (event) {
-            const card = event.target.closest && event.target.closest(".card");
-            if (card && !card.contains(event.relatedTarget)) {
-                ["--rx", "--ry", "--gx", "--gy"].forEach(function (name) {
-                    card.style.removeProperty(name);
-                });
-            }
-        });
-    }
 })();

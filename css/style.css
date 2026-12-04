@@ -654,7 +654,7 @@ main {
 
 .card:hover,
 .card:focus-within {
-    transform: translateY(-5px) perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform: translateY(-5px);
     border-color: var(--red);
     box-shadow: 0 12px 28px rgba(237, 29, 36, 0.28);
 }
@@ -1356,20 +1356,6 @@ main {
     --spark: #ffd23f;
 }
 
-/* How far down the page you are, along the bottom edge of the header. */
-.scroll-progress {
-    position: fixed;
-    top: calc(var(--header-height) - 3px);
-    left: 0;
-    z-index: 21;
-    width: 100%;
-    height: 3px;
-    background: linear-gradient(90deg, var(--gold), #fff);
-    transform: scaleX(0);
-    transform-origin: left;
-    pointer-events: none;
-}
-
 .button:hover:not(:disabled) {
     transform: translateY(-2px);
 }
@@ -1394,24 +1380,6 @@ main {
     background-clip: text;
     color: transparent;
     animation: heading-sweep 1.4s 0.3s ease-out;
-}
-
-/* Shine on a card that follows the pointer (see js/core/delight.js). */
-@media (hover: hover) {
-    .card::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.2), transparent 55%);
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.25s;
-    }
-
-    .card:hover::before {
-        opacity: 1;
-    }
 }
 
 /* Notices */
@@ -1630,52 +1598,6 @@ main {
 .card-media {
     position: relative;
     display: block;
-}
-
-/* A preview slides up over the picture (pointer devices only). */
-.card-peek {
-    display: none;
-}
-
-@media (hover: hover) {
-    .card-peek {
-        position: absolute;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        padding: 56px 14px 12px;
-        background: linear-gradient(transparent, rgba(7, 7, 13, 0.96) 42%);
-        color: #fff;
-        font-size: 0.82rem;
-        line-height: 1.4;
-        opacity: 0;
-        transform: translateY(14px);
-        transition: opacity 0.25s, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-        pointer-events: none;
-    }
-
-    .card-peek span {
-        display: -webkit-box;
-        overflow: hidden;
-        -webkit-line-clamp: 4;
-        -webkit-box-orient: vertical;
-    }
-
-    .card-peek strong {
-        color: var(--gold);
-        font-size: 0.74rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-    }
-
-    .card:hover .card-peek,
-    .card:focus-within .card-peek {
-        opacity: 1;
-        transform: none;
-    }
 }
 
 .details-costars {
@@ -1932,5 +1854,161 @@ main {
     .quiz-traits i,
     .quiz-bar span {
         transition: none;
+    }
+}
+
+/* ---------- Where the features live ---------- */
+
+/* Characters: the quiz banner above the list */
+.match-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding: 16px 20px;
+    background: linear-gradient(100deg, rgba(217, 24, 31, 0.22), rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--red);
+    border-radius: var(--radius);
+}
+
+.match-banner h2 {
+    margin: 0 0 2px;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    letter-spacing: 0.05em;
+}
+
+.match-banner p {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* Characters: compare with someone else, in the pop-up */
+.details-compare {
+    margin-bottom: 18px;
+}
+
+.details-compare h3 {
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
+}
+
+.details-compare select,
+.planner select {
+    max-width: 100%;
+    padding: 8px 12px;
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    font: inherit;
+}
+
+.compare-result:not(:empty) {
+    margin-top: 12px;
+    padding: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.compare-faces {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.compare-faces img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+    background: #000;
+    border: 2px solid var(--red);
+}
+
+.compare-faces span {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--gold);
+}
+
+.compare-result p {
+    margin: 0 0 6px;
+}
+
+.compare-result ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+}
+
+/* Watch order: marathon planner */
+.planner {
+    margin: 0 0 18px;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+}
+
+.planner p {
+    margin: 10px 0 0;
+}
+
+/* Home: character of the day */
+.daily-body {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 22px;
+    align-items: center;
+}
+
+.daily-body img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: top;
+    background: #000;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.daily-body h3 {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    letter-spacing: 0.05em;
+}
+
+.daily-meta {
+    margin: 0 0 8px;
+    color: var(--gold);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.daily-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+@media (max-width: 560px) {
+    .match-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .daily-body {
+        grid-template-columns: 100px 1fr;
+        gap: 14px;
     }
 }

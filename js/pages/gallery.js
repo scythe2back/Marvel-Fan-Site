@@ -67,21 +67,17 @@
         store.favorites.toggle(itemKey(item));
         refresh();
         const saved = store.favorites.has(itemKey(item));
-        pop(origin);
         if (saved) {
-            window.Burst(origin, 12);
+            pop(origin);
         }
-        window.Toast.show(saved ? "Added to favorites" : "Removed from favorites");
     }
 
     function toggleDone(item, origin) {
         const wasFinished = everythingDone();
         store.done.toggle(itemKey(item));
         refresh();
-        pop(origin);
-        window.Toast.show(isDone(item) ? "Marked as " + doneLabel.toLowerCase() : "Unmarked");
         if (isDone(item)) {
-            window.Burst(origin, 10);
+            pop(origin);
         }
         if (!wasFinished && everythingDone()) {
             window.Toast.show(finished[collection.name] || "All done. Excelsior!", { big: true });
@@ -135,19 +131,6 @@
         return image;
     }
 
-    // On a character's card, a short preview slides up when the pointer is over it.
-    function peek(item) {
-        if (collection.name !== "characters" || !item.description) {
-            return null;
-        }
-        const total = (item.appearances || []).length;
-        const box = el("span", { className: "card-peek" },
-            el("span", { textContent: item.description }),
-            total ? el("strong", { textContent: "In " + total + (total === 1 ? " title" : " titles") }) : null);
-        box.setAttribute("aria-hidden", "true"); // The same text is in the pop-up.
-        return box;
-    }
-
     // Stands in for a missing picture.
     function initials(item) {
         const letters = item.title
@@ -167,7 +150,7 @@
 
     // ---------- Toolbar ----------
 
-    const search = el("input", { type: "search", placeholder: collection.searchHint + " (press /)" });
+    const search = el("input", { type: "search", placeholder: collection.searchHint });
     search.setAttribute("aria-label", collection.searchHint);
 
     const sort = el("select", {}, ...collection.sorts.map(function (option) {
@@ -215,17 +198,6 @@
         });
     }
 
-    // Opens a title at random (from the ones on screen).
-    const surprise = chip("🎲 Surprise me", false);
-    surprise.removeAttribute("aria-pressed"); // A plain button, not a toggle.
-    surprise.addEventListener("click", function () {
-        const pool = visible.length ? visible : collection.items;
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        show(pick);
-        dialog.showModal();
-        window.Toast.show("Meet " + pick.title);
-    });
-
     const count = el("p", { className: "result-count" });
     count.setAttribute("role", "status");
     // Shown when nothing matches: a picture, what happened and a way out.
@@ -261,7 +233,7 @@
             .toLowerCase();
 
         const open = el("button", { type: "button", className: "card-open" },
-            el("span", { className: "card-media" }, picture(item), peek(item)),
+            picture(item),
             el("span", { className: "card-body" },
                 el("span", { className: "card-title", textContent: item.title }),
                 el("span", { className: "card-subtitle", textContent: item.subtitle }),
@@ -357,9 +329,24 @@
     const costarHeading = el("h3", {});
     const costarList = el("ul", {});
     const costars = el("div", { className: "details-costars" }, costarHeading, costarList);
+
+    // Characters only: pick someone else and see which titles they share.
+    const compareSelect = el("select", { "aria-label": "Compare with another character" });
+    const compareResult = el("div", { className: "compare-result" });
+    compareResult.setAttribute("aria-live", "polite");
+    const compare = el("div", { className: "details-compare" },
+        el("h3", { textContent: "Compare with" }), compareSelect, compareResult);
+    if (collection.name === "characters") {
+        compareSelect.append(el("option", { value: "", textContent: "Choose a character…" }));
+        collection.items.slice().sort(function (a, b) {
+            return a.title.localeCompare(b.title);
+        }).forEach(function (person) {
+            compareSelect.append(el("option", { value: person.id, textContent: person.title }));
+        });
+    }
     const body = el("div", { className: "details-body" },
         media,
-        el("div", {}, heading, meta, text, appearances, costars,
+        el("div", {}, heading, meta, text, appearances, costars, compare,
             el("div", { className: "details-actions" }, link, doneLabel && doneButton, favoriteButton))
     );
 
@@ -494,8 +481,59 @@
         costarList.replaceChildren(...rows);
     }
 
+    function findTitle(key) {
+        const parts = key.split(":");
+        return window.COLLECTIONS[parts[0]].items.find(function (other) {
+            return other.id === parts[1];
+        });
+    }
+
+    function showComparison() {
+        const other = collection.items.find(function (person) {
+            return person.id === compareSelect.value;
+        });
+        if (!other) {
+            compareResult.replaceChildren();
+            return;
+        }
+        const mine = new Set(current.appearances || []);
+        const shared = (other.appearances || []).filter(function (key) {
+            return mine.has(key);
+        }).map(findTitle).filter(Boolean).sort(function (a, b) {
+            return a.date.localeCompare(b.date);
+        });
+
+        const faces = el("div", { className: "compare-faces" },
+            portrait(current), el("span", { textContent: shared.length }), portrait(other));
+        faces.setAttribute("aria-hidden", "true");
+        const summary = el("p", {}, shared.length
+            ? current.title + " and " + other.title + " are together in " + shared.length +
+                (shared.length === 1 ? " title:" : " titles:")
+            : current.title + " and " + other.title + " have not shared a title yet.");
+        const open = el("button", { type: "button", className: "button secondary", textContent: "Open " + other.title });
+        open.addEventListener("click", function () {
+            show(other);
+            dialog.scrollTop = 0;
+            heading.tabIndex = -1;
+            heading.focus();
+        });
+        compareResult.replaceChildren(faces, summary,
+            shared.length ? el("ul", {}, ...shared.slice(0, 8).map(function (title) {
+                return el("li", { textContent: title.title });
+            }), shared.length > 8 ? el("li", { textContent: "and " + (shared.length - 8) + " more" }) : null) : null,
+            open);
+    }
+
+    compareSelect.addEventListener("change", showComparison);
+
     function show(item) {
         current = item;
+        compare.hidden = collection.name !== "characters";
+        compareSelect.value = "";
+        compareResult.replaceChildren();
+        Array.from(compareSelect.options).forEach(function (option) {
+            option.disabled = option.value === item.id;
+        });
         body.classList.toggle("stacked", Boolean(item.trailer));
         media.replaceChildren(item.trailer ? trailerFrame(item) : picture(item));
         if (!item.trailer && media.firstChild.tagName === "IMG") {
@@ -586,7 +624,7 @@
     sort.addEventListener("change", update);
 
     root.replaceChildren(
-        el("div", { className: "toolbar" }, search, sort, onlyFavorites, hideDone || "", surprise),
+        el("div", { className: "toolbar" }, search, sort, onlyFavorites, hideDone || ""),
         groupChips.length ? el("div", { className: "toolbar" }, ...groupChips) : "",
         progress ? progress.element : "",
         count,

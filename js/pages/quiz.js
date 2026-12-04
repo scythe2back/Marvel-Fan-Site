@@ -5,9 +5,9 @@
     "use strict";
 
     const everyone = window.COLLECTIONS && window.COLLECTIONS.characters;
-    const toolbar = document.querySelector(".toolbar");
+    const gallery = document.getElementById("gallery-root");
 
-    if (!everyone || !toolbar) {
+    if (!everyone || !gallery) {
         return;
     }
 
@@ -296,9 +296,14 @@
 
     // ---------- The button on the page ----------
 
-    const open = button("chip", "✨ Which hero are you?", function () {
+    const open = button("button", "Take the quiz", function () {
         start();
         dialog.showModal();
     });
-    toolbar.append(open);
+    const banner = el("section", "match-banner");
+    const bannerText = el("div");
+    bannerText.append(el("h2", "", "Which hero are you?"),
+        el("p", "", "Six quick questions match you with a Marvel character."));
+    banner.append(bannerText, open);
+    gallery.before(banner);
 })();
