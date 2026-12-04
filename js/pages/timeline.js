@@ -429,6 +429,7 @@
         document.body.append(link);
         link.click();
         link.remove();
+        store.write("marvel-ics", true);
         planNote.textContent = "Calendar file saved. Open it to add every day to your calendar.";
     });
 

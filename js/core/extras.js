@@ -39,6 +39,15 @@
     const TOTAL = Object.keys(SPOTS).length;
     const page = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "") || "index";
 
+    // The Globetrotter stamp needs every page of the site to have been visited.
+    if (SPOTS[page]) {
+        const visited = load("marvel-visited", []);
+        if (visited.indexOf(page) === -1) {
+            visited.push(page);
+            save("marvel-visited", visited);
+        }
+    }
+
     function found() {
         return load("marvel-cameos", []);
     }

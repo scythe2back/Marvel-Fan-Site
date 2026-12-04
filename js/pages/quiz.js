@@ -212,6 +212,11 @@
 
         try {
             localStorage.setItem("marvel-quiz", JSON.stringify({ id: person.id, title: person.title }));
+            const seen = JSON.parse(localStorage.getItem("marvel-quiz-seen") || "[]");
+            if (seen.indexOf(person.id) === -1) {
+                seen.push(person.id);
+            }
+            localStorage.setItem("marvel-quiz-seen", JSON.stringify(seen));
         } catch (error) {
             // The passport then shows no quiz result.
         }

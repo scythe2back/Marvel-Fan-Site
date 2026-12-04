@@ -140,12 +140,12 @@
         infinity: { shape: "seal", ink: "#6a2fb0", ring: "INFINITY SAGA ★ COMPLETE ★ ", top: "COMPLETE", sub: "INFINITY" },
         photo: { shape: "rect", ink: "#8a1f4d", top: "ID CHECKED", sub: "PHOTO ID" },
         scholar: { shape: "arrival", ink: "#5a3d0a", top: "ENROLLED", sub: "SCHOLAR" },
-        avenger: { shape: "octagon", ink: "#1f6fb3", top: "ASSEMBLED", sub: "AVENGER" },
+        avenger: { shape: "octagon", ink: "#1f6fb3", top: "60 TITLES", sub: "MASTER" },
         doom: { shape: "oval", ink: "#1b6b3a", top: "CLEARED", sub: "DOOM FAN" },
-        globe: { shape: "circle", ink: "#0b5f8a", top: "WORLD TRAVELLER", bottom: "ON RECORD", sub: "GLOBETROTTER" },
-        pen: { shape: "ticket", ink: "#5b3aa0", top: "ON FILE", sub: "SIGNATURE" },
+        globe: { shape: "circle", ink: "#0b5f8a", top: "EVERY PAGE VISITED", bottom: "WELL TRAVELLED", sub: "GLOBETROTTER" },
+        pen: { shape: "ticket", ink: "#5b3aa0", top: "7 DAYS", sub: "REGULAR" },
         series: { shape: "hex", ink: "#a0366b", top: "EPISODES", sub: "SERIES FAN" },
-        phase: { shape: "shield", ink: "#1f6f5a", top: "FOUNDING", sub: "PHASE 1" },
+        phase: { shape: "shield", ink: "#1f6f5a", top: "FOUNDING", sub: "PHASES 1-2" },
         pro: { shape: "rect", ink: "#3a3a8f", top: "PRO CRITIC", sub: "CONNOISSEUR" },
         influencer: { shape: "octagon", ink: "#d6246e", top: "SHARED", sub: "INFLUENCER" },
         archivist: { shape: "arrival", ink: "#6b4a2f", top: "FILED", sub: "ARCHIVIST" },
@@ -187,7 +187,7 @@
             return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="' +
                 size + '" letter-spacing="' + (spacing === undefined ? 1.2 : spacing) + '" fill="' + ink + '">' + words + "</text>";
         };
-        const drawing = { pro: "medal", influencer: "share", phase: "flag", series: "tv", grand: "crown", archivist: "archive" }[id] || id;
+        const drawing = { pro: "medal", influencer: "share", phase: "flag", series: "tv", grand: "crown", archivist: "archive", pen: "planner" }[id] || id;
         const icon = function (x, y, scale) {
             if (id === "doomsday" || id === "doom") {
                 const side = 26 * scale;
@@ -314,32 +314,40 @@
         const infinityDone = infinityFilms.filter(function (item) { return store.done.has("movies:" + item.id); }).length;
         const saved = store.read("marvel-passport", {});
         const seriesWatched = lists.series.items.filter(function (item) { return item.date <= store.today && store.done.has("series:" + item.id); }).length;
-        const phaseOne = lists.movies.items.filter(function (item) { return item.phase === 1; });
-        const phaseOneDone = phaseOne.filter(function (item) { return store.done.has("movies:" + item.id); }).length;
+        const earlyFilms = lists.movies.items.filter(function (item) { return item.phase === 1 || item.phase === 2; });
+        const earlyDone = earlyFilms.filter(function (item) { return store.done.has("movies:" + item.id); }).length;
+        const seen = store.read("marvel-quiz-seen", []);
+        const heroesMatched = Math.max(seen.length, quiz ? 1 : 0);
+        const visitedPages = store.read("marvel-visited", []).length;
+        const siteTotal = 8;
+        const days = store.read("marvel-days", []).length;
+        const shared = store.read("marvel-shared", {});
+        const sharedFormats = typeof shared === "object" ? ["story", "x", "square"].filter(function (key) { return shared[key]; }).length : 1;
+        const doomCast = (lists.characters.doomsdayCast || []).filter(function (id) { return store.favorites.has("characters:" + id); }).length;
         const stamps = [
             { id: "cameo", name: "Cameo hunter", done: cameos >= total, how: "Find every Stan Lee cameo (" + cameos + " of " + total + " so far)." },
-            { id: "critic", name: "Critic", done: rated.length >= 5, how: "Rate 5 titles with stars (" + rated.length + " so far)." },
-            { id: "collector", name: "Collector", done: favourites >= 10, how: "Save 10 favorites (" + favourites + " so far)." },
-            { id: "marathoner", name: "Marathoner", done: watched >= 20, how: "Mark 20 titles as watched (" + watched + " so far)." },
-            { id: "bookworm", name: "Bookworm", done: read >= 5, how: "Mark 5 landmark comics as read (" + read + " so far)." },
-            { id: "match", name: "Hero match", done: Boolean(quiz), how: "Take the \"Which hero are you?\" quiz on the Characters page." },
-            { id: "eye", name: "Sharp eye", done: guess.best >= 5, how: "Guess 5 heroes in a row in Guess the hero (best " + guess.best + ")." },
-            { id: "tier", name: "Tier master", done: tiers >= 10, how: "Place 10 characters in the Tier list (" + tiers + " so far)." },
-            { id: "fighter", name: "Fighter", done: picks >= 10, how: "Decide 10 matchups in Who would win? (" + picks + " so far)." },
-            { id: "planner", name: "Planner", done: Boolean(plan), how: "Plan a marathon on the Watch Order page: choose your days or pace there." },
-            { id: "builder", name: "Builder", done: marathon >= 5, how: "Put 5 titles in your marathon in the Fan Zone (" + marathon + " so far)." },
+            { id: "critic", name: "Critic", done: rated.length >= 25, how: "Rate 25 titles with stars (" + rated.length + " so far)." },
+            { id: "collector", name: "Collector", done: favourites >= 30, how: "Save 30 favorites (" + favourites + " so far)." },
+            { id: "marathoner", name: "Marathoner", done: watched >= 45, how: "Mark 45 titles as watched (" + watched + " so far)." },
+            { id: "bookworm", name: "Bookworm", done: read >= 8, how: "Mark 8 landmark comics as read (" + read + " so far)." },
+            { id: "match", name: "Hero match", done: heroesMatched >= 4, how: "Get 4 different heroes from the \"Which hero are you?\" quiz on the Characters page (" + heroesMatched + " so far)." },
+            { id: "eye", name: "Sharp eye", done: guess.best >= 12, how: "Guess 12 heroes in a row in Guess the hero (best " + guess.best + ")." },
+            { id: "tier", name: "Tier master", done: tiers >= 50, how: "Place 50 characters in the Tier list (" + tiers + " so far)." },
+            { id: "fighter", name: "Fighter", done: picks >= 60, how: "Decide 60 matchups in Who would win? (" + picks + " so far)." },
+            { id: "planner", name: "Planner", done: Boolean(store.read("marvel-ics", false)), how: "Plan a marathon on the Watch Order page and save the calendar file." },
+            { id: "builder", name: "Builder", done: marathon >= 20, how: "Put 20 titles in your marathon in the Fan Zone (" + marathon + " so far)." },
             { id: "infinity", name: "Infinity fan", done: infinityFilms.length > 0 && infinityDone === infinityFilms.length, how: "Watch every Infinity Saga film (" + infinityDone + " of " + infinityFilms.length + " so far)." },
             { id: "photo", name: "Photo ID", done: hasPhoto, how: "Add your own photo to the passport by selecting the picture on the data page." },
             { id: "scholar", name: "Scholar", done: read >= lists.comics.items.length, how: "Mark every landmark comic as read (" + read + " of " + lists.comics.items.length + " so far)." },
-            { id: "avenger", name: "Avenger", done: watched >= 40, how: "Watch 40 titles (" + watched + " so far)." },
-            { id: "doom", name: "Doom fan", done: store.favorites.has("characters:doctor-doom"), how: "Save Doctor Doom as a favorite on the Characters page." },
-            { id: "globe", name: "Globetrotter", done: Boolean(saved.country), how: "Type your country on the passport, under Your details." },
-            { id: "pen", name: "Signed", done: Boolean(saved.name), how: "Put your name on the passport, under Your details." },
-            { id: "series", name: "Series fan", done: seriesWatched >= 10, how: "Mark 10 series as watched (" + seriesWatched + " so far)." },
-            { id: "phase", name: "Phase One", done: phaseOne.length > 0 && phaseOneDone === phaseOne.length, how: "Watch every Phase 1 film (" + phaseOneDone + " of " + phaseOne.length + " so far)." },
-            { id: "pro", name: "Connoisseur", done: rated.length >= 15, how: "Rate 15 titles with stars (" + rated.length + " so far)." },
-            { id: "influencer", name: "Influencer", done: Boolean(store.read("marvel-shared", false)), how: "Make a share picture for Instagram or X in Share your passport." },
-            { id: "archivist", name: "Archivist", done: Boolean(store.read("marvel-saved", false)), how: "Save a page of your passport, or all of them, as pictures." }
+            { id: "avenger", name: "Watch master", done: watched >= 60, how: "Watch 60 titles (" + watched + " so far)." },
+            { id: "doom", name: "Doom fan", done: doomCast >= 15, how: "Save 15 of the Doomsday cast as favorites on the Characters page (" + doomCast + " so far)." },
+            { id: "globe", name: "Globetrotter", done: visitedPages >= siteTotal, how: "Visit every page of the site (" + visitedPages + " of " + siteTotal + " so far)." },
+            { id: "pen", name: "Regular", done: days >= 7, how: "Open your passport on 7 different days (" + days + " so far)." },
+            { id: "series", name: "Series fan", done: seriesWatched >= 25, how: "Mark 25 series as watched (" + seriesWatched + " so far)." },
+            { id: "phase", name: "Early days", done: earlyFilms.length > 0 && earlyDone === earlyFilms.length, how: "Watch every Phase 1 and Phase 2 film (" + earlyDone + " of " + earlyFilms.length + " so far)." },
+            { id: "pro", name: "Connoisseur", done: rated.length >= 40, how: "Rate 40 titles with stars (" + rated.length + " so far)." },
+            { id: "influencer", name: "Influencer", done: sharedFormats >= 3, how: "Make a share picture in all three formats: Story, X and square (" + sharedFormats + " of 3 so far)." },
+            { id: "archivist", name: "Archivist", done: Boolean(store.read("marvel-saved", false)), how: "Save all the pages of your passport at once with \"Download all pages (.zip)\"." }
         ];
         // The last stamp: every other one.
         stamps.push({
@@ -1182,9 +1190,21 @@
             setTimeout(function () { book.classList.remove("is-igniting"); }, 2000);
         }
 
+        // The Regular stamp counts the different days the passport has been opened.
+        function noteDay() {
+            const days = store.read("marvel-days", []);
+            const today = isoToday();
+            if (days.indexOf(today) === -1) {
+                days.push(today);
+                store.write("marvel-days", days);
+                renderContent(true);
+            }
+        }
+
         function goTo(target) {
             if (pos === 0 && target === 1) {
                 ignite();
+                noteDay();
             }
             pos = target;
             layout(true);
@@ -1420,9 +1440,11 @@
                     saveFile(makeZip(files), "marvel-passport.zip");
                 }
                 window.Toast.show("Saved");
-                store.write("marvel-saved", true);
-                renderContent(true);
-                layout(false);
+                if (all) {
+                    store.write("marvel-saved", true);
+                    renderContent(true);
+                    layout(false);
+                }
             } catch (error) {
                 console.error("Passport image failed:", error && (error.stack || error.message || error));
                 window.Toast.show("Sorry, the picture could not be made.");
@@ -1746,7 +1768,10 @@
                 shareSend.hidden = !(navigator.share && navigator.canShare);
                 shareState.textContent = "";
                 shareInfo.textContent = SHARE[format].label + ", " + SHARE[format].w + " by " + SHARE[format].h + " pixels.";
-                store.write("marvel-shared", true);
+                const made = store.read("marvel-shared", {});
+                const formats = typeof made === "object" ? made : { story: true };
+                formats[format] = true;
+                store.write("marvel-shared", formats);
                 renderContent(true);
                 layout(false);
             } catch (error) {
