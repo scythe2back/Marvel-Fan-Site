@@ -108,7 +108,15 @@
         photo: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',
         scholar: '<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.5v4.5c0 1 2.5 2.5 5.5 2.5s5.5-1.5 5.5-2.5v-4.5M21.5 9v6"/>',
         avenger: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7l1.3 3 3.2.3-2.4 2.1.7 3.1-2.8-1.7-2.8 1.7.7-3.1-2.4-2.1 3.2-.3z"/>',
-        doom: '<path d="M12 3.5c-4 0-6.5 3-6.5 7 0 2 .7 3.6 1.5 4.6V20h10v-4.9c.8-1 1.5-2.6 1.5-4.6 0-4-2.5-7-6.5-7z"/><path d="M8.5 11.5h2.6M13 11.5h2.5M10.5 15.5h3"/>'
+        doom: '<path d="M12 3.5c-4 0-6.5 3-6.5 7 0 2 .7 3.6 1.5 4.6V20h10v-4.9c.8-1 1.5-2.6 1.5-4.6 0-4-2.5-7-6.5-7z"/><path d="M8.5 11.5h2.6M13 11.5h2.5M10.5 15.5h3"/>',
+        globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+        pen: '<path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/>',
+        tv: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 21h6M12 18v3M10.5 10l4 2-4 2z"/>',
+        flag: '<path d="M6 21V4"/><path d="M6 5h11l-2 4 2 4H6"/>',
+        medal: '<circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-3 5 3-1.5-7.5"/>',
+        share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/>',
+        archive: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
+        crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>'
     };
 
     function iconSvg(id) {
@@ -133,7 +141,15 @@
         photo: { shape: "rect", ink: "#8a1f4d", top: "ID CHECKED", sub: "PHOTO ID" },
         scholar: { shape: "arrival", ink: "#5a3d0a", top: "ENROLLED", sub: "SCHOLAR" },
         avenger: { shape: "octagon", ink: "#1f6fb3", top: "ASSEMBLED", sub: "AVENGER" },
-        doom: { shape: "oval", ink: "#1b6b3a", top: "CLEARED", sub: "DOOM FAN" }
+        doom: { shape: "oval", ink: "#1b6b3a", top: "CLEARED", sub: "DOOM FAN" },
+        globe: { shape: "circle", ink: "#0b5f8a", top: "WORLD TRAVELLER", bottom: "ON RECORD", sub: "GLOBETROTTER" },
+        pen: { shape: "ticket", ink: "#5b3aa0", top: "ON FILE", sub: "SIGNATURE" },
+        series: { shape: "hex", ink: "#a0366b", top: "EPISODES", sub: "SERIES FAN" },
+        phase: { shape: "shield", ink: "#1f6f5a", top: "FOUNDING", sub: "PHASE 1" },
+        pro: { shape: "rect", ink: "#3a3a8f", top: "PRO CRITIC", sub: "CONNOISSEUR" },
+        influencer: { shape: "octagon", ink: "#d6246e", top: "SHARED", sub: "INFLUENCER" },
+        archivist: { shape: "arrival", ink: "#6b4a2f", top: "FILED", sub: "ARCHIVIST" },
+        grand: { shape: "seal", ink: "#9a7a0a", ring: "GRAND MASTER ★ EVERY STAMP ★ ", top: "COMPLETE", sub: "GRAND MASTER" }
     };
 
     function polygonPoints(sides, radius, offset) {
@@ -171,6 +187,7 @@
             return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="' +
                 size + '" letter-spacing="' + (spacing === undefined ? 1.2 : spacing) + '" fill="' + ink + '">' + words + "</text>";
         };
+        const drawing = { pro: "medal", influencer: "share", phase: "flag", series: "tv", grand: "crown", archivist: "archive" }[id] || id;
         const icon = function (x, y, scale) {
             if (id === "doomsday" || id === "doom") {
                 const side = 26 * scale;
@@ -178,7 +195,7 @@
                     (earned ? "" : ' filter="url(#gray' + n + ')" opacity="0.55"') + "/>";
             }
             return '<g transform="translate(' + (x - 12 * scale) + " " + (y - 12 * scale) + ") scale(" + scale +
-                ')" fill="none" stroke="' + ink + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[id] + "</g>";
+                ')" fill="none" stroke="' + ink + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[drawing] + "</g>";
         };
         const date = earned ? shortDate(iso) : "";
         let body = "";
@@ -295,6 +312,10 @@
         const hasPhoto = Boolean(store.read("marvel-passport", {}).photo);
         const infinityFilms = lists.movies.items.filter(function (item) { return item.saga === "Infinity Saga" && item.date <= store.today; });
         const infinityDone = infinityFilms.filter(function (item) { return store.done.has("movies:" + item.id); }).length;
+        const saved = store.read("marvel-passport", {});
+        const seriesWatched = lists.series.items.filter(function (item) { return item.date <= store.today && store.done.has("series:" + item.id); }).length;
+        const phaseOne = lists.movies.items.filter(function (item) { return item.phase === 1; });
+        const phaseOneDone = phaseOne.filter(function (item) { return store.done.has("movies:" + item.id); }).length;
         const stamps = [
             { id: "cameo", name: "Cameo hunter", done: cameos >= total, how: "Find every Stan Lee cameo (" + cameos + " of " + total + " so far)." },
             { id: "critic", name: "Critic", done: rated.length >= 5, how: "Rate 5 titles with stars (" + rated.length + " so far)." },
@@ -311,8 +332,21 @@
             { id: "photo", name: "Photo ID", done: hasPhoto, how: "Add your own photo to the passport by selecting the picture on the data page." },
             { id: "scholar", name: "Scholar", done: read >= lists.comics.items.length, how: "Mark every landmark comic as read (" + read + " of " + lists.comics.items.length + " so far)." },
             { id: "avenger", name: "Avenger", done: watched >= 40, how: "Watch 40 titles (" + watched + " so far)." },
-            { id: "doom", name: "Doom fan", done: store.favorites.has("characters:doctor-doom"), how: "Save Doctor Doom as a favorite on the Characters page." }
+            { id: "doom", name: "Doom fan", done: store.favorites.has("characters:doctor-doom"), how: "Save Doctor Doom as a favorite on the Characters page." },
+            { id: "globe", name: "Globetrotter", done: Boolean(saved.country), how: "Type your country on the passport, under Your details." },
+            { id: "pen", name: "Signed", done: Boolean(saved.name), how: "Put your name on the passport, under Your details." },
+            { id: "series", name: "Series fan", done: seriesWatched >= 10, how: "Mark 10 series as watched (" + seriesWatched + " so far)." },
+            { id: "phase", name: "Phase One", done: phaseOne.length > 0 && phaseOneDone === phaseOne.length, how: "Watch every Phase 1 film (" + phaseOneDone + " of " + phaseOne.length + " so far)." },
+            { id: "pro", name: "Connoisseur", done: rated.length >= 15, how: "Rate 15 titles with stars (" + rated.length + " so far)." },
+            { id: "influencer", name: "Influencer", done: Boolean(store.read("marvel-shared", false)), how: "Make a share picture for Instagram or X in Share your passport." },
+            { id: "archivist", name: "Archivist", done: Boolean(store.read("marvel-saved", false)), how: "Save a page of your passport, or all of them, as pictures." }
         ];
+        // The last stamp: every other one.
+        stamps.push({
+            id: "grand", name: "Grand Master",
+            done: stamps.every(function (stamp) { return stamp.done; }),
+            how: "Earn every other stamp (" + stamps.filter(function (stamp) { return stamp.done; }).length + " of " + stamps.length + " so far)."
+        });
         let rank = 0;
         RANKS.forEach(function (row, index) { if (watched >= row[1]) { rank = index; } });
         // A stamp that can only be earned while Doomsday is on. Once earned it stays for good.
@@ -1011,7 +1045,7 @@
 
         // The pages are built only when something they show has changed. Turning a page just moves them,
         // which keeps the animation smooth, because nothing is rebuilt or redrawn while it runs.
-        function renderContent() {
+        function renderContent(keepShare) {
             const stats = gather();
             const hero = heroFor(stats);
 
@@ -1035,7 +1069,7 @@
                 faces["l" + i].back.replaceChildren(sides[i * 2 + 1] || "");
             }
             baseRight.replaceChildren(endpaper([DOOM ? "Doomsday edition" : "Fan-made keepsake", "Not affiliated with or endorsed by Marvel."]));
-            if (shareCanvas && typeof shareImage !== "undefined") {
+            if (!keepShare && shareCanvas && typeof shareImage !== "undefined") {
                 shareCanvas = null;
                 shareOut.hidden = true;
                 shareState.textContent = "Your passport changed. Pick a format to make a fresh picture.";
@@ -1386,6 +1420,9 @@
                     saveFile(makeZip(files), "marvel-passport.zip");
                 }
                 window.Toast.show("Saved");
+                store.write("marvel-saved", true);
+                renderContent(true);
+                layout(false);
             } catch (error) {
                 console.error("Passport image failed:", error && (error.stack || error.message || error));
                 window.Toast.show("Sorry, the picture could not be made.");
@@ -1709,6 +1746,9 @@
                 shareSend.hidden = !(navigator.share && navigator.canShare);
                 shareState.textContent = "";
                 shareInfo.textContent = SHARE[format].label + ", " + SHARE[format].w + " by " + SHARE[format].h + " pixels.";
+                store.write("marvel-shared", true);
+                renderContent(true);
+                layout(false);
             } catch (error) {
                 console.error("Share picture failed:", error && (error.stack || error.message || error));
                 shareState.textContent = "Sorry, the picture could not be made.";
