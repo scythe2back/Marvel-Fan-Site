@@ -25,16 +25,17 @@
 
     // ---------- Stan Lee cameos ----------
 
-    // Where the cameo hides on each page (percent across and down the main area).
+    // Where the cameo hides on each page. Four pages hide it inside a pop-up
+    // (only while that pop-up is open); the others tuck it next to something small.
     const SPOTS = {
-        index: [88, 62],
-        comics: [4, 88],
-        series: [92, 45],
-        movies: [50, 97],
-        characters: [95, 20],
-        "watch-order": [3, 55],
-        credits: [60, 80],
-        "fan-zone": [10, 96]
+        index: { host: ".founders figure:nth-child(2)", css: "right:6px;bottom:6px" },
+        comics: { popup: "#secret-wars" },
+        series: { popup: "#agents-of-shield" },
+        movies: { popup: "#iron-man" },
+        characters: { popup: "#spider-man" },
+        "watch-order": { host: '[data-key="movies:the-avengers"]', css: "right:10px;top:50%;margin-top:-10px" },
+        credits: { host: "li:has(a[href*='Stan_Lee'])", css: "right:0;top:0" },
+        "fan-zone": { host: "#tab-marathon", css: "right:-12px;top:-12px" }
     };
     const TOTAL = Object.keys(SPOTS).length;
     const page = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "") || "index";
@@ -70,22 +71,20 @@
 
     window.Cameos = { total: TOTAL, count: function () { return found().length; } };
 
-    const main = document.querySelector("main");
-    if (SPOTS[page] && main && found().indexOf(page) === -1) {
+    // A cameo is tiny and nearly invisible; it only shows when the pointer is close.
+    // On touch screens, where there is no pointer, it stays faintly visible instead.
+    function makeCameo(host, css) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "cameo";
         button.setAttribute("aria-label", "A hidden cameo. Select it to collect it.");
-        // Near the right edge it is placed from the right, so it never pushes the page wider.
-        if (SPOTS[page][0] > 75) {
-            button.style.right = 100 - SPOTS[page][0] + "%";
-        } else {
-            button.style.left = SPOTS[page][0] + "%";
-        }
-        button.style.top = SPOTS[page][1] + "%";
-        // A cropped photo of Stan Lee, same size as the button.
+        button.style.cssText = css;
         button.style.backgroundImage = 'url("assets/images/founders/stan-lee.webp")';
-        button.addEventListener("click", function () {
+        if (getComputedStyle(host).position === "static") {
+            host.style.position = "relative";
+        }
+        button.addEventListener("click", function (event) {
+            event.stopPropagation();
             const list = found();
             if (list.indexOf(page) === -1) {
                 list.push(page);
@@ -101,10 +100,51 @@
                     : "Stan Lee cameo found! " + list.length + " of " + TOTAL, { big: list.length === TOTAL });
             }
             paintCounter();
-            setTimeout(function () {
-                button.remove();
-            }, 700);
+            setTimeout(function () { button.remove(); }, 700);
         });
-        main.append(button);
+        host.append(button);
+        return button;
+    }
+
+    document.addEventListener("pointermove", function (event) {
+        if (event.pointerType === "touch") {
+            return;
+        }
+        document.querySelectorAll(".cameo:not(.is-found)").forEach(function (cameo) {
+            const box = cameo.getBoundingClientRect();
+            const dx = event.clientX - (box.left + box.width / 2);
+            const dy = event.clientY - (box.top + box.height / 2);
+            cameo.classList.toggle("is-near", dx * dx + dy * dy < 70 * 70);
+        });
+    }, { passive: true });
+
+    const spot = SPOTS[page];
+    if (spot && found().indexOf(page) === -1) {
+        if (spot.popup) {
+            // Appears inside the pop-up for one particular title, and only while it is open.
+            setInterval(function () {
+                const dialog = document.querySelector("dialog.details");
+                const here = Boolean(dialog && dialog.open && location.hash === spot.popup);
+                const existing = dialog && dialog.querySelector(".cameo");
+                if (here && !existing && found().indexOf(page) === -1) {
+                    makeCameo(dialog, "right:14px;top:62%");
+                } else if (!here && existing) {
+                    existing.remove();
+                }
+            }, 500);
+        } else {
+            // The host may be built by a script, so keep looking for a few seconds.
+            let tries = 0;
+            const timer = setInterval(function () {
+                const host = document.querySelector(spot.host);
+                tries += 1;
+                if (host) {
+                    clearInterval(timer);
+                    makeCameo(host, spot.css);
+                } else if (tries > 20) {
+                    clearInterval(timer);
+                }
+            }, 400);
+        }
     }
 })();

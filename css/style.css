@@ -2270,29 +2270,27 @@ main {
 .cameo {
     position: absolute;
     z-index: 5;
-    width: 38px;
-    height: 38px;
+    width: 22px;
+    height: 22px;
     padding: 0;
-    background: none;
-    border: 0;
-    opacity: 0.5;
+    background: no-repeat 50% 16% / 143% auto;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    opacity: 0.04;
     cursor: pointer;
     transition: transform 0.3s, opacity 0.3s;
 }
 
-.cameo {
-    background-repeat: no-repeat;
-    background-size: 143% auto;
-    background-position: 50% 16%;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-}
-
-.cameo:hover,
+.cameo.is-near,
 .cameo:focus-visible {
     opacity: 1;
-    transform: translateY(-4px) rotate(-6deg);
+    transform: scale(1.4) rotate(-6deg);
+}
+
+@media (hover: none) {
+    .cameo {
+        opacity: 0.22;
+    }
 }
 
 .cameo.is-found {

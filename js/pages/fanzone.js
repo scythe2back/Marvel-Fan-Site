@@ -325,7 +325,7 @@
         const sharedFormats = typeof shared === "object" ? ["story", "x", "square"].filter(function (key) { return shared[key]; }).length : 1;
         const doomCast = (lists.characters.doomsdayCast || []).filter(function (id) { return store.favorites.has("characters:" + id); }).length;
         const stamps = [
-            { id: "cameo", name: "Cameo hunter", done: cameos >= total, how: "Find every Stan Lee cameo (" + cameos + " of " + total + " so far)." },
+            { id: "cameo", name: "Cameo hunter", done: cameos >= total, how: "Find every Stan Lee cameo. They are tiny, and only show when you move close. Some hide inside pop-ups (" + cameos + " of " + total + " so far)." },
             { id: "critic", name: "Critic", done: rated.length >= 25, how: "Rate 25 titles with stars (" + rated.length + " so far)." },
             { id: "collector", name: "Collector", done: favourites >= 30, how: "Save 30 favorites (" + favourites + " so far)." },
             { id: "marathoner", name: "Marathoner", done: watched >= 45, how: "Mark 45 titles as watched (" + watched + " so far)." },
