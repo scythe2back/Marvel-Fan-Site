@@ -135,7 +135,7 @@
 
     // Each stamp has its own shape, ink colour and wording, like stamps from different border posts.
     const STAMPS = {
-        cameo: { shape: "circle", ink: "#5b2c91", top: "STAN LEE CAMEO HUNTER", bottom: "EXCELSIOR", sub: "CAMEO HUNTER" },
+        cameo: { shape: "circle", ink: "#5b2c91", top: "STAN LEE CAMEO", bottom: "EXCELSIOR", sub: "CAMEO HUNTER" },
         critic: { shape: "rect", ink: "#1f4fa3", top: "APPROVED", sub: "CRITIC" },
         collector: { shape: "oval", ink: "#b3121a", top: "VERIFIED", sub: "COLLECTOR" },
         marathoner: { shape: "hex", ink: "#1b7a3a", top: "ADMITTED", sub: "MARATHONER" },
@@ -146,13 +146,13 @@
         doomsday: { shape: "seal", ink: "#12803c", ring: "DOOMSDAY ★ DAY ONE ★ LATVERIA ★ ", top: "DAY ONE", sub: "DOOMSDAY" },
         fighter: { shape: "shield", ink: "#7a1d6b", top: "FACE-OFF", sub: "FIGHTER" },
         planner: { shape: "ticket", ink: "#0b6b4f", top: "SCHEDULED", sub: "PLANNER" },
-        builder: { shape: "circle", ink: "#3b3b8f", top: "MARATHON BUILDER", bottom: "ORDER KEPT", sub: "BUILDER" },
+        builder: { shape: "circle", ink: "#3b3b8f", top: "MY MARATHON", bottom: "ORDER KEPT", sub: "BUILDER" },
         infinity: { shape: "seal", ink: "#6a2fb0", ring: "INFINITY SAGA ★ COMPLETE ★ ", top: "COMPLETE", sub: "INFINITY" },
         photo: { shape: "rect", ink: "#8a1f4d", top: "ID CHECKED", sub: "PHOTO ID" },
         scholar: { shape: "arrival", ink: "#5a3d0a", top: "ENROLLED", sub: "SCHOLAR" },
         avenger: { shape: "octagon", ink: "#1f6fb3", top: "60 TITLES", sub: "MASTER" },
         doom: { shape: "oval", ink: "#1b6b3a", top: "CLEARED", sub: "DOOM FAN" },
-        globe: { shape: "circle", ink: "#0b5f8a", top: "EVERY PAGE VISITED", bottom: "WELL TRAVELLED", sub: "GLOBETROTTER" },
+        globe: { shape: "circle", ink: "#0b5f8a", top: "EVERY PAGE", bottom: "WELL TRAVELLED", sub: "GLOBETROTTER" },
         pen: { shape: "ticket", ink: "#5b3aa0", top: "7 DAYS", sub: "REGULAR" },
         series: { shape: "hex", ink: "#a0366b", top: "EPISODES", sub: "SERIES FAN" },
         phase: { shape: "shield", ink: "#1f6f5a", top: "FOUNDING", sub: "PHASES 1-2" },
@@ -161,7 +161,7 @@
         archivist: { shape: "arrival", ink: "#6b4a2f", top: "FILED", sub: "ARCHIVIST" },
         grand: { shape: "seal", ink: "#9a7a0a", ring: "GRAND MASTER ★ EVERY STAMP ★ ", top: "COMPLETE", sub: "GRAND MASTER" },
         initiate: { shape: "hex", ink: "#b45f06", top: "WARDS HOLD", sub: "INITIATE" },
-        keeper: { shape: "circle", ink: "#b45f06", top: "FIVE RUNES GATHERED", bottom: "VISHANTI", sub: "EYE KEEPER" },
+        keeper: { shape: "circle", ink: "#b45f06", top: "FIVE RUNES", bottom: "VISHANTI", sub: "EYE KEEPER" },
         supreme: { shape: "seal", ink: "#b45f06", ring: "SORCERER SUPREME ✦ SANCTUM SANCTORUM ✦ ", top: "BY THE EYE", sub: "SORCERER SUPREME" }
     };
 
@@ -178,6 +178,12 @@
         return new Date(iso + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })
             .toUpperCase().replace(",", "");
     }
+
+    // How hard each stamp is to earn: 1 common, 2 rare, 3 legendary. Rarer stamps carry more detail.
+    const STAMP_TIER = {
+        grand: 3, doomsday: 3, supreme: 3, infinity: 3, avenger: 3,
+        cameo: 2, eye: 2, tier: 2, fighter: 2, builder: 2, pro: 2, keeper: 2, series: 2, phase: 2, scholar: 2, archivist: 2, initiate: 2, influencer: 2
+    };
 
     let stampCounter = 0;
 
@@ -207,8 +213,10 @@
                 return '<image href="' + DOOM_STAMP_URI + '" x="' + (x - side / 2) + '" y="' + (y - side / 2) + '" width="' + side + '" height="' + side + '"' +
                     (earned ? "" : ' filter="url(#gray' + n + ')" opacity="0.55"') + "/>";
             }
-            return '<g transform="translate(' + (x - 12 * scale) + " " + (y - 12 * scale) + ") scale(" + scale +
-                ')" fill="none" stroke="' + ink + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[drawing] + "</g>";
+            const back = '<circle cx="' + x + '" cy="' + y + '" r="' + (13.4 * scale).toFixed(1) + '" fill="' + ink + '" fill-opacity="0.09" stroke="' + ink + '" stroke-opacity="0.55" stroke-width="1"/>' +
+                '<circle cx="' + x + '" cy="' + y + '" r="' + (11.4 * scale).toFixed(1) + '" fill="none" stroke="' + ink + '" stroke-opacity="0.3" stroke-width="0.7" stroke-dasharray="1 2.2"/>';
+            return back + '<g transform="translate(' + (x - 12 * scale) + " " + (y - 12 * scale) + ") scale(" + scale +
+                ')" fill="' + ink + '" fill-opacity="0.16" stroke="' + ink + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ICONS[drawing] + "</g>";
         };
         const date = earned ? shortDate(iso) : "";
         let body = "";
@@ -220,7 +228,7 @@
                 (earned ? spec.top : "NOT YET STAMPED") + "</textPath></text>" +
                 '<text font-family="Inter, Arial, sans-serif" font-weight="800" font-size="10" letter-spacing="3" fill="' + ink + '"><textPath href="#b' + n + '" startOffset="50%" text-anchor="middle">' +
                 (earned ? "★ " + spec.bottom + " ★" : "★ ★ ★") + "</textPath></text>" + icon(80, 66, 1.5) +
-                (earned ? '<rect x="36" y="90" width="88" height="20" rx="2"' + line(2) + "/>" + text(80, 104.5, 11.5, date, 1.5) : "");
+                (earned ? '<rect x="36" y="90" width="88" height="20" rx="2"' + line(2) + "/>" + text(80, 104, 10.2, date, 0.8) : "");
         } else if (spec.shape === "oval") {
             body = '<ellipse cx="80" cy="80" rx="76" ry="56"' + line(4) + '/><ellipse cx="80" cy="80" rx="68" ry="48"' + line(1.5) + "/>" +
                 text(80, 47, 9.5, earned ? spec.top : "NOT YET") + icon(80, 70, 1.25) +
@@ -241,7 +249,7 @@
             body = '<rect x="8" y="34" width="144" height="92" rx="16"' + line(4) + '/><rect x="15" y="41" width="130" height="78" rx="10"' + line(1.5) + "/>" +
                 icon(40, 80, 1.6) + '<path d="M62 48V112"' + line(1.5) + "/>" +
                 text(107, 62, 11.5, earned ? spec.top : "NOT YET", 1.5) + text(107, 82, 10.5, spec.sub, 0.6) +
-                (earned ? '<rect x="68" y="92" width="78" height="17" rx="2"' + line(1.8) + "/>" + text(107, 104, 9.5, date, 1.5) : text(107, 100, 9.5, "STAMPED"));
+                (earned ? '<rect x="66" y="92" width="82" height="17" rx="2"' + line(1.8) + "/>" + text(107, 104, 8.4, date, 0.6) : text(107, 100, 9.5, "STAMPED"));
         } else if (spec.shape === "banner") {
             body = '<polygon points="4,46 156,46 142,80 156,114 4,114 18,80"' + line(4) + '/><polygon points="12,54 148,54 135,80 148,106 12,106 25,80"' + line(1.5) + "/>" +
                 icon(40, 80, 1.2) + text(100, 72, 10.5, spec.sub, 0.4) + text(100, 86, 9, earned ? spec.top : "NOT YET") +
@@ -266,17 +274,60 @@
                 '<defs><path id="c' + n + '" d="M 80 28 A 52 52 0 1 1 79.9 28"/></defs>' +
                 '<text font-family="Inter, Arial, sans-serif" font-weight="800" font-size="8.5" fill="' + ink + '"><textPath href="#c' + n +
                 '" textLength="318" lengthAdjust="spacing">' + (earned ? (spec.ring || "HERO MATCHED ★ HERO MATCHED ★ ") : "NOT YET STAMPED ★ NOT YET ★ ") + "</textPath></text>" +
-                '<circle cx="80" cy="80" r="38"' + line(1) + "/>" + icon(80, 70, 1.2) + (earned ? text(80, 100, 9, date, 1.2) : "");
+                '<circle cx="80" cy="80" r="38"' + line(1) + "/>" + icon(80, 67, 1.62) + (earned ? text(80, 104, 9, date, 1.2) : "");
         }
 
+        // Extra detail: a dotted inner line, small corner or cardinal marks, and more for the rarer stamps.
+        const tier = STAMP_TIER[id] || 1;
+        const dotted = function (shape) {
+            return '<g fill="none" stroke="' + ink + '" stroke-opacity="0.5" stroke-width="1.1" stroke-dasharray="1 3.6" stroke-linecap="round">' + shape + "</g>";
+        };
+        const diamond = function (x, y, r) {
+            return '<path d="M' + x + " " + (y - r) + "L" + (x + r) + " " + y + "L" + x + " " + (y + r) + "L" + (x - r) + " " + y + 'Z" fill="' + ink + '"/>';
+        };
+        const dotsAt = function (list) {
+            return list.map(function (pt) { return '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="2" fill="' + ink + '"/>'; }).join("");
+        };
+        let extra = "";
+        if (spec.shape === "circle") {
+            let ticks = "";
+            for (let i = 0; i < 72; i += 1) {
+                const a = i / 72 * Math.PI * 2;
+                ticks += "M" + (80 + 69 * Math.cos(a)).toFixed(1) + " " + (80 + 69 * Math.sin(a)).toFixed(1) + "L" + (80 + (i % 6 ? 71.5 : 73.5) * Math.cos(a)).toFixed(1) + " " + (80 + (i % 6 ? 71.5 : 73.5) * Math.sin(a)).toFixed(1);
+            }
+            extra = '<path d="' + ticks + '" fill="none" stroke="' + ink + '" stroke-width="1" stroke-opacity="0.8"/>' + dotted('<circle cx="80" cy="80" r="58"/>');
+            if (tier > 1) { extra += diamond(14, 80, 3.6) + diamond(146, 80, 3.6); }
+        } else if (spec.shape === "oval") {
+            extra = dotted('<ellipse cx="80" cy="80" rx="61" ry="41"/>') + (tier > 1 ? diamond(12, 80, 3.6) + diamond(148, 80, 3.6) : "");
+        } else if (spec.shape === "hex") {
+            extra = dotted('<polygon points="' + polygonPoints(6, 60, 0) + '"/>') + (tier > 1 ? dotsAt([[80, 12], [80, 148]]) : "");
+        } else if (spec.shape === "octagon") {
+            extra = dotted('<polygon points="' + polygonPoints(8, 60, Math.PI / 8) + '"/>') + (tier > 1 ? dotsAt([[80, 12], [80, 148], [12, 80], [148, 80]]) : "");
+        } else if (spec.shape === "rect") {
+            extra = dotted('<rect x="21" y="39" width="118" height="82" rx="3"/>') + dotsAt([[15, 33], [145, 33], [15, 127], [145, 127]]);
+        } else if (spec.shape === "arrival") {
+            extra = dotted('<rect x="21" y="47" width="118" height="66" rx="7"/>') + (tier > 1 ? dotsAt([[15, 41], [145, 41], [15, 119], [145, 119]]) : "");
+        } else if (spec.shape === "banner") {
+            extra = dotted('<polygon points="19,61 141,61 130,80 141,99 19,99 30,80"/>');
+        } else if (spec.shape === "shield") {
+            extra = dotted('<path d="M80 30L127 45V84C127 106 107 122 80 132C53 122 33 106 33 84V45Z"/>') + (tier > 1 ? diamond(80, 160 - 12, 3.4) : "");
+        } else if (spec.shape === "ticket") {
+            extra = dotted('<path d="M30 56H130V104H30Z"/>') + dotsAt([[16, 46], [144, 46], [16, 114], [144, 114]]);
+        } else {
+            extra = dotted('<circle cx="80" cy="80" r="46"/>') + diamond(80, 20, 3.6) + diamond(80, 140, 3.6) + diamond(20, 80, 3.6) + diamond(140, 80, 3.6);
+        }
+        body += earned ? extra : dotted("") ;
         const grayscale = earned ? "" : '<defs><filter id="gray' + n + '"><feColorMatrix type="saturate" values="0"/></filter></defs>';
         const filter = earned
-            ? '<defs><filter id="ink' + n + '" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="' +
+            ? '<defs><filter id="ink' + n + '" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="1" seed="' + (n % 7 + 2) + '" result="warp"/>' +
+                '<feDisplacementMap in="SourceGraphic" in2="warp" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="wob"/>' +
+                '<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="' +
                 (n % 9 + 1) + '" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.5" result="mask"/>' +
-                '<feComposite in="SourceGraphic" in2="mask" operator="in"/></filter></defs>'
+                '<feComposite in="wob" in2="mask" operator="in"/></filter></defs>'
             : "";
         return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="' + spec.sub + (earned ? " stamp" : " stamp, not earned yet") + '">' +
-            filter + grayscale + "<g" + (earned ? ' filter="url(#ink' + n + ')" opacity="0.92"' : ' opacity="0.9"') + ">" + body + "</g></svg>";
+            filter + grayscale + "<g" + (earned ? ' filter="url(#ink' + n + ')" opacity="0.92"' : ' opacity="0.9"') + ">" +
+            (earned ? '<g opacity="0.14" transform="translate(0.7 0.6)">' + body + "</g>" : "") + body + "</g></svg>";
     }
 
     function isoToday() {

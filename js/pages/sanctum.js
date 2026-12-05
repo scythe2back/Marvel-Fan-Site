@@ -2340,6 +2340,321 @@
             metal: ["#0b4a28", "#35d672", "#d8ffe6", "#1fa655", "#0b4a28", "#3de673"], ribbon: "#0e5a30", titleFoil: true }
     };
 
+    // Loads a picture; resolves to null if it cannot be loaded.
+    function loadPicture(src) {
+        return new Promise(function (resolve) {
+            const img = new Image();
+            img.onload = function () { resolve(img); };
+            img.onerror = function () { resolve(null); };
+            img.src = src;
+        });
+    }
+    // The medals from the Badges view, painted onto a canvas (earned ones lit, the rest dimmed).
+    async function drawMedalRow(c, cx, y, W) {
+        const got = store.read("marvel-sanctum-badges", {});
+        const each = Math.min(78, (W * 0.88) / BADGES.length);
+        const imgs = await Promise.all(BADGES.map(function (badge) {
+            const earned = Boolean(got[badge.id]);
+            const svg = medalSvg(badge, earned, Boolean(badge.secret) && !earned, 0).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="264" height="312" ');
+            return loadPicture("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+        }));
+        const h = each * 156 / 132;
+        let x = cx - each * BADGES.length / 2;
+        BADGES.forEach(function (badge, n) {
+            const earned = Boolean(got[badge.id]);
+            if (imgs[n]) {
+                c.save();
+                c.globalAlpha = earned ? 1 : 0.4;
+                if (earned) {
+                    c.shadowColor = "rgba(255,200,90,0.55)";
+                    c.shadowBlur = 14;
+                }
+                c.drawImage(imgs[n], x, y - h / 2, each, h);
+                c.restore();
+            }
+            x += each;
+        });
+    }
+
+    const BEBAS = function (px) { return "400 " + px + 'px "Bebas Neue", Impact, "Arial Narrow", sans-serif'; };
+
+    // ---------- Throne of Doom: Doom himself looms out of the dark, with the words set beside him ----------
+    const THRONE_BG = "#070d0a";
+    // The hooded figure, cropped to fill a box, lit green and melting into the dark on the chosen sides.
+    function throneBackground(c, W, H) {
+        c.fillStyle = THRONE_BG;
+        c.fillRect(0, 0, W, H);
+        for (let n = 0; n < W * H / 900; n += 1) {
+            c.fillStyle = "rgba(125,255,176," + (Math.random() * 0.035) + ")";
+            c.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+        }
+    }
+    // Doom's silhouette: his emblem, drawn large and glowing, with rays behind it, fading into the dark.
+    function doomFigure(c, img, x, y, w, h, fade) {
+        c.save();
+        c.beginPath();
+        c.rect(x, y, w, h);
+        c.clip();
+        const size = Math.min(w, h) * (fade === "bottom" ? 0.78 : 0.86);
+        const cx = x + w / 2;
+        const cy = fade === "bottom" ? y + h * 0.46 : y + h * 0.5;
+        const glow = c.createRadialGradient(cx, cy, size * 0.1, cx, cy, size * 1.1);
+        glow.addColorStop(0, "rgba(61,230,115,0.4)");
+        glow.addColorStop(1, "rgba(61,230,115,0)");
+        c.fillStyle = glow;
+        c.fillRect(x, y, w, h);
+        c.save();
+        c.translate(cx, cy);
+        c.globalCompositeOperation = "lighter";
+        for (let s = 0; s < 24; s += 1) {
+            const a = s / 24 * Math.PI * 2;
+            const width = 0.05 + (s % 3) * 0.02;
+            const g = c.createLinearGradient(0, 0, Math.cos(a) * size, Math.sin(a) * size);
+            g.addColorStop(0, "rgba(61,230,115,0.18)");
+            g.addColorStop(1, "rgba(61,230,115,0)");
+            c.fillStyle = g;
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.lineTo(Math.cos(a - width) * size, Math.sin(a - width) * size);
+            c.lineTo(Math.cos(a + width) * size, Math.sin(a + width) * size);
+            c.closePath();
+            c.fill();
+        }
+        c.restore();
+        if (img) {
+            c.shadowColor = "rgba(61,230,115,0.9)";
+            c.shadowBlur = size * 0.12;
+            c.drawImage(img, cx - size / 2, cy - size / 2, size, size);
+            c.shadowBlur = 0;
+        }
+        const fadeEdge = function (x0, y0, x1, y1, from) {
+            const g = c.createLinearGradient(x0, y0, x1, y1);
+            g.addColorStop(from, "rgba(7,13,10,0)");
+            g.addColorStop(1, "rgba(7,13,10,1)");
+            c.fillStyle = g;
+            c.fillRect(x, y, w, h);
+        };
+        if (fade === "right") {
+            fadeEdge(x, y, x + w, y, 0.7);
+        } else if (fade === "bottom") {
+            fadeEdge(x, y, x, y + h, 0.78);
+        }
+        c.restore();
+    }
+    function throneFrame(c, W, H, m) {
+        c.strokeStyle = "rgba(61,230,115,0.35)";
+        c.lineWidth = 1.5;
+        c.strokeRect(m, m, W - m * 2, H - m * 2);
+        c.strokeStyle = "#3de673";
+        c.lineWidth = 4;
+        c.shadowColor = "rgba(61,230,115,0.7)";
+        c.shadowBlur = 12;
+        const len = Math.min(70, Math.min(W, H) * 0.07);
+        [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(function (k) {
+            c.beginPath();
+            c.moveTo(k[0], k[1] + k[3] * len);
+            c.lineTo(k[0], k[1]);
+            c.lineTo(k[0] + k[2] * len, k[1]);
+            c.stroke();
+        });
+        c.shadowBlur = 0;
+    }
+    function throneTitle(c, y1, y2, x, size, maxW) {
+        let s = size;
+        c.font = BEBAS(s);
+        c.letterSpacing = "6px";
+        while (c.measureText("SORCERER").width > maxW && s > 30) {
+            s -= 4;
+            c.font = BEBAS(s);
+        }
+        c.textAlign = "center";
+        [["SORCERER", y1], ["SUPREME", y2]].forEach(function (row, n) {
+            const g = c.createLinearGradient(0, row[1] - s, 0, row[1] + s * 0.1);
+            (n ? ["#bfffd6", "#35d672", "#1fa655"] : ["#ffffff", "#bfffd6", "#5fe08c"]).forEach(function (col, k) { g.addColorStop(k / 2, col); });
+            c.shadowColor = "rgba(61,230,115,0.55)";
+            c.shadowBlur = 28;
+            c.fillStyle = g;
+            c.fillText(row[0], x, row[1]);
+            c.shadowBlur = 0;
+        });
+        c.letterSpacing = "0px";
+        return s;
+    }
+    function throneStats(c, items, x, y, spread, px) {
+        c.textAlign = "center";
+        items.forEach(function (it, n) {
+            const cx = x + (n - (items.length - 1) / 2) * spread;
+            c.font = BEBAS(px);
+            c.fillStyle = "#eafff2";
+            c.fillText(it[0], cx, y);
+            c.fillStyle = "#6fb88c";
+            c.font = "700 " + Math.max(12, Math.round(px * 0.27)) + "px Inter, Arial, sans-serif";
+            c.letterSpacing = "2.5px";
+            c.fillText(it[1].toUpperCase(), cx, y + px * 0.42);
+            c.letterSpacing = "0px";
+            if (n) {
+                c.strokeStyle = "rgba(61,230,115,0.35)";
+                c.lineWidth = 1;
+                c.beginPath();
+                c.moveTo(cx - spread / 2, y - px * 0.6);
+                c.lineTo(cx - spread / 2, y + px * 0.5);
+                c.stroke();
+            }
+        });
+    }
+    function throneName(c, name, x, y, px, maxW) {
+        let s = px;
+        c.font = BEBAS(s);
+        c.letterSpacing = "7px";
+        while (c.measureText(name).width > maxW && s > 24) {
+            s -= 3;
+            c.font = BEBAS(s);
+        }
+        c.textAlign = "center";
+        c.fillStyle = "#ffffff";
+        c.fillText(name, x, y);
+        const w = c.measureText(name).width;
+        c.letterSpacing = "0px";
+        c.fillStyle = "#3de673";
+        c.fillRect(x - Math.min(w / 2, 150), y + s * 0.2, Math.min(w, 300), 3);
+    }
+    function throneKicker(c, x, y, px, text) {
+        c.textAlign = "center";
+        c.font = "700 " + px + "px Inter, Arial, sans-serif";
+        c.letterSpacing = Math.round(px * 0.28) + "px";
+        c.fillStyle = "#6fb88c";
+        c.fillText(text, x, y);
+        c.letterSpacing = "0px";
+    }
+    function throneCta(c, text, x, y, px) {
+        c.font = BEBAS(px);
+        c.letterSpacing = "5px";
+        const w = c.measureText(text).width + px * 2.4;
+        const h = px * 1.9;
+        c.fillStyle = "#3de673";
+        c.shadowColor = "rgba(61,230,115,0.75)";
+        c.shadowBlur = 24;
+        c.beginPath();
+        c.roundRect ? c.roundRect(x - w / 2, y - h * 0.68, w, h, 8) : c.rect(x - w / 2, y - h * 0.68, w, h);
+        c.fill();
+        c.shadowBlur = 0;
+        c.fillStyle = "#03140a";
+        c.textAlign = "center";
+        c.fillText(text, x, y);
+        c.letterSpacing = "0px";
+    }
+
+    async function drawThroneCertificate(canvas, name) {
+        try {
+            if (document.fonts && document.fonts.load) {
+                await document.fonts.load('400 80px "Bebas Neue"');
+                await document.fonts.load("500 30px Cinzel");
+            }
+        } catch (error) {
+            // Falls back to a heavy sans-serif.
+        }
+        const c = canvas.getContext("2d");
+        const W = canvas.width;
+        const H = canvas.height;
+        const img = await loadPicture("assets/images/brand/doom-emblem.webp");
+        throneBackground(c, W, H);
+        doomFigure(c, img, 0, 0, 640, H, "right");
+        throneFrame(c, W, H, 34);
+        const tx = 990;
+        throneKicker(c, tx, 112, 17, "BY DECREE OF DOCTOR DOOM");
+        throneTitle(c, 282, 424, tx, 172, 720);
+        c.fillStyle = "#8fb8a0";
+        c.font = '500 22px Cinzel, "Times New Roman", serif';
+        c.textAlign = "center";
+        c.fillText("This certifies that", tx, 500);
+        throneName(c, name.toUpperCase().slice(0, 22), tx, 586, 88, 640);
+        c.fillStyle = "#dcefe3";
+        c.font = '500 23px Cinzel, "Times New Roman", serif';
+        c.fillText("passed the trials of Knowledge, Devotion and the Eye,", tx, 660);
+        c.fillText("and broke the Time Stone loop.", tx, 696);
+        throneStats(c, [[badgeCount() + "/" + BADGES.length, "badges"], [allStars() + "/9", "loop stars"], [booksRead() + "/" + bookTotal(), "books"]], tx, 790, 210, 54);
+        // signature and date
+        const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+        c.strokeStyle = "rgba(125,255,176,0.5)";
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(tx - 300, 884);
+        c.lineTo(tx - 40, 884);
+        c.moveTo(tx + 40, 884);
+        c.lineTo(tx + 300, 884);
+        c.stroke();
+        c.font = 'italic 46px "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive';
+        c.fillStyle = "#9fffc4";
+        c.fillText("Victor von Doom", tx - 170, 872);
+        c.font = '500 21px Cinzel, "Times New Roman", serif';
+        c.fillStyle = "#dcefe3";
+        c.fillText(today, tx + 170, 872);
+        c.fillStyle = "#6fb88c";
+        c.font = "700 13px Inter, Arial, sans-serif";
+        c.letterSpacing = "3px";
+        c.fillText("RULER OF LATVERIA", tx - 170, 912);
+        c.fillText("DAY OF THE TRIALS", tx + 170, 912);
+        c.letterSpacing = "0px";
+        c.globalAlpha = 0.55;
+        c.fillStyle = "#cfd9d2";
+        c.font = "500 12px Inter, Arial, sans-serif";
+        c.fillText("A fan-made keepsake. Not an official document.", tx, 944);
+        c.globalAlpha = 1;
+    }
+
+    const THRONE = {
+        story: { fig: [0, 0, 1080, 1100, "bottom"], kicker: [960, 21], title: [1135, 1275, 190], name: [1375, 80], stats: [1490, 64, 270], medals: 1600, cta: 1745, url: 1812, text: 0.5 },
+        portrait: { fig: [0, 0, 1080, 690, "bottom"], kicker: [610, 19], title: [752, 862, 132], name: [940, 60], stats: [1030, 50, 250], medals: 1135, cta: 1233, url: 1275, text: 0.5 },
+        post: { fig: [0, 0, 500, 1080, "right"], kicker: [150, 18], title: [320, 436, 124], name: [528, 56], stats: [640, 50, 170], medals: 0, cta: 790, url: 850, text: 0.72 },
+        x: { fig: [0, 0, 640, 900, "right"], kicker: [135, 19], title: [300, 430, 140], name: [530, 62], stats: [650, 54, 200], medals: 0, cta: 770, url: 830, text: 0.7 }
+    };
+
+    async function drawThroneShare(canvas, key, name) {
+        const f = SHARE_FORMATS[key];
+        canvas.width = f.w;
+        canvas.height = f.h;
+        try {
+            if (document.fonts && document.fonts.load) {
+                await document.fonts.load('400 80px "Bebas Neue"');
+                await document.fonts.load("700 30px Cinzel");
+            }
+        } catch (error) {
+            // Falls back to a heavy sans-serif.
+        }
+        const c = canvas.getContext("2d");
+        const W = f.w;
+        const H = f.h;
+        const L = THRONE[key];
+        const img = await loadPicture("assets/images/brand/doom-emblem.webp");
+        throneBackground(c, W, H);
+        doomFigure(c, img, L.fig[0], L.fig[1], L.fig[2], L.fig[3], L.fig[4]);
+        throneFrame(c, W, H, Math.round(Math.min(W, H) * 0.035));
+        const tx = W * L.text;
+        const maxText = key === "post" ? W * 0.5 : key === "x" ? W * 0.45 : W * 0.84;
+        throneKicker(c, tx, L.kicker[0], L.kicker[1], "BY DECREE OF DOCTOR DOOM");
+        throneTitle(c, L.title[0], L.title[1], tx, L.title[2], maxText);
+        throneName(c, name.toUpperCase().slice(0, 24), tx, L.name[0], L.name[1], maxText);
+        throneStats(c, [[badgeCount() + "/" + BADGES.length, "badges"], [allStars() + "/9", "loop stars"], [booksRead() + "/" + bookTotal(), "books"]], tx, L.stats[0], L.stats[2], L.stats[1]);
+        if (L.medals) {
+            await drawMedalRow(c, tx, L.medals, W);
+        }
+        const cs = Math.round(L.title[2] * 0.24);
+        throneCta(c, "FIND DOOM'S SANCTUM", tx, L.cta, cs);
+        c.globalAlpha = 0.8;
+        c.fillStyle = "#eafff2";
+        c.textAlign = "center";
+        c.font = "500 " + Math.round(cs * 0.55) + "px Inter, Arial, sans-serif";
+        c.fillText(SHARE_URL, tx, L.url);
+        c.globalAlpha = 1;
+    }
+
+    function drawDoomCertificate(canvas, name) {
+        return drawThroneCertificate(canvas, name);
+    }
+    function drawDoomShare(canvas, key, name) {
+        return drawThroneShare(canvas, key, name);
+    }
+
     // The certificate is painted in code: a metal frame, a guilloche band, foil lettering, a signature and a seal.
     async function drawCertificate(canvas, look, tall, name) {
         try {
@@ -2353,6 +2668,9 @@
         const c = canvas.getContext("2d");
         const W = canvas.width;
         const H = canvas.height;
+        if (look === "doom") {
+            return drawDoomCertificate(canvas, name);
+        }
         const pal = CERT_LOOKS[look];
         const serif = function (weight, px) { return weight + " " + px + 'px Cinzel, "Times New Roman", serif'; };
         const script = function (px) { return "italic " + px + 'px "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive'; };
@@ -2680,6 +2998,9 @@
     }
 
     async function drawShare(canvas, key, look, name) {
+        if (look === "doom") {
+            return drawDoomShare(canvas, key, name);
+        }
         const f = SHARE_FORMATS[key];
         canvas.width = f.w;
         canvas.height = f.h;
@@ -2881,32 +3202,9 @@
             px0 += w + gap;
         });
 
-        // badges earned, as a row of medals
+        // the medals earned, drawn as the real tiered badges
         if (L.badges) {
-            const got = store.read("marvel-sanctum-badges", {});
-            const r = Math.round(W * 0.022);
-            const g2 = r * 0.7;
-            const total = BADGES.length * (r * 2) + (BADGES.length - 1) * g2;
-            let bx = tx - total / 2 + r;
-            BADGES.forEach(function (badge) {
-                const on = Boolean(got[badge.id]);
-                c.beginPath();
-                c.arc(bx, H * L.badges, r, 0, Math.PI * 2);
-                c.fillStyle = on ? glow(0.9) : "rgba(255,255,255,0.05)";
-                c.strokeStyle = on ? pal.hot : glow(0.3);
-                c.lineWidth = 2;
-                if (on) {
-                    c.shadowColor = glow(0.9);
-                    c.shadowBlur = 16;
-                }
-                c.fill();
-                c.stroke();
-                c.shadowBlur = 0;
-                c.fillStyle = on ? "#1a0e05" : glow(0.4);
-                c.font = "600 " + Math.round(r * 1.05) + "px Inter, Arial, sans-serif";
-                c.fillText(on ? badge.glyph : "·", bx, H * L.badges + r * 0.36);
-                bx += r * 2 + g2;
-            });
+            await drawMedalRow(c, tx, H * L.badges, W);
         }
 
         // the call to action: it teases, and does not give the way in away
