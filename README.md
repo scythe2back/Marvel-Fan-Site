@@ -27,7 +27,7 @@ A fan-made guide to Marvel comics, series, movies and characters, built with pla
 - Fan Zone: a passport booklet (a cover that swings open, pages that turn, a data page, hand-stamped visa pages, a records page, twenty-four stamps that thump in when earned, and each page can be saved as a picture or all pages as a .zip, with a credit line; a share picture for Instagram Stories, X (Twitter) and square posts; the place of issue is the holder's own country), a tier list, "Who would win?", "Guess the hero" and a marathon builder with one-tap groups
 - Star ratings in each comic, movie and series pop-up
 - A Stan Lee cameo hidden on each of eight pages
-- Watch order: a marathon planner (start date, days, titles per day, calendar file) and a "Jump to it" button for the next title
+- Watch order: the full story or release order with progress and a "Jump to it" button for the next title. (The marathon planner now lives in Fan Zone → Marathon: start date, days, any number of titles per day, calendar file.)
 - Small touches: a celebration when you finish a whole list, loading shimmer, a pop-up entrance, press `/` to search and friendly empty states (all switched off for reduced motion)
 - Custom 404 page
 - Compressed WebP images and a video poster

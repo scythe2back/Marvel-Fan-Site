@@ -242,7 +242,7 @@
         );
         open.addEventListener("click", function () {
             show(item);
-            dialog.showModal();
+            openDetails();
         });
 
         item.star = el("button", { type: "button", className: "favorite" });
@@ -387,7 +387,7 @@
     const close = navButton("Close", function () { dialog.close(); });
     // The pop-up opens with this button focused. Otherwise focus lands inside the
     // trailer, where the arrow keys and Escape cannot reach the pop-up.
-    close.autofocus = true;
+    close.autofocus = true; // Focus is moved without scrolling (see openDetails), so a phone opens at the top.
     const dialog = el("dialog", { className: "details" },
         body,
         el("div", { className: "details-nav" }, previous, close, next)
@@ -395,6 +395,15 @@
     dialog.setAttribute("aria-labelledby", "details-title");
 
     let current = null;
+
+    // Open the pop-up at its top. The Close button is at the bottom, so focusing it normally
+    // scrolls a phone's pop-up to the end.
+    function openDetails() {
+        dialog.showModal();
+        close.focus({ preventScroll: true });
+        dialog.scrollTop = 0;
+        requestAnimationFrame(function () { dialog.scrollTop = 0; });
+    }
 
     function paintDialogButtons() {
         const saved = store.favorites.has(itemKey(current));
@@ -701,7 +710,7 @@
         if (item) {
             show(item);
             if (!dialog.open) {
-                dialog.showModal();
+                openDetails();
             }
         }
     }
