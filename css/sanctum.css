@@ -3347,7 +3347,7 @@ html.doom .sx-lid {
     --rage: 8px;
     --grow: 1;
     position: relative;
-    max-width: 560px;
+    max-width: 600px;
     margin: 0 auto 8px;
     overflow: hidden;
     padding: 16px 12px 18px;
@@ -3549,7 +3549,7 @@ html.doom .sx-lid {
 /* ======================= The Record: wheel, badges, journal ======================= */
 
 .sx-wheel {
-    max-width: 440px;
+    max-width: 560px;
     margin: 0 auto 6px;
 }
 
@@ -4734,5 +4734,33 @@ html.doom .sx-relic-pop {
 @media (prefers-reduced-motion: reduce) {
     .sx-relic-pop[open] {
         animation: none;
+    }
+}
+
+
+/* ======================= Phone fit: every shelf, card and label stays on screen ======================= */
+
+@media (max-width: 560px) {
+    .sx-shelf {
+        gap: 3px;
+        padding-right: 8px;
+        padding-left: 8px;
+        overflow-x: visible;
+    }
+
+    .sx-shelf .sx-book {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        max-width: 54px;
+    }
+
+    .sx-seg text {
+        font-size: 18px;
+    }
+
+    /* The round "back to top" button would sit on top of the Time Stone keys, so it steps aside here. */
+    .sanctum-page .back-to-top {
+        display: none;
     }
 }

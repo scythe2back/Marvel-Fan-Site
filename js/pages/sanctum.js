@@ -870,8 +870,14 @@
             const cw = Math.max(92, Math.min(170, W * 0.2));
             const ch = cw * 1.5;
             const n = list.length;
-            const step = n > 1 ? Math.min(cw * 0.8, (W - cw - cw * 0.9) / (n - 1)) : 0;
-            const tilt = n > 1 ? Math.min(6, 62 / n) : 0;
+            let step = n > 1 ? Math.min(cw * 0.8, (W - cw - cw * 0.9) / (n - 1)) : 0;
+            let tilt = n > 1 ? Math.min(6, 62 / n) : 0;
+            if (W < 600 && n > 1) {
+                // On a phone the tilted outer cards swing past the edge, so use a gentler tilt and keep every card inside.
+                tilt *= Math.max(0.4, W / 600);
+                const swing = ch * 1.1 * Math.sin((n - 1) / 2 * tilt * Math.PI / 180);
+                step = Math.min(step, Math.max(6, (W / 2 - cw / 2 - swing - 4) / ((n - 1) / 2)));
+            }
             deck.style.setProperty("--cw", cw + "px");
             deck.style.height = Math.round(ch + 120) + "px";
             cards.forEach(function (card) {
@@ -2298,21 +2304,24 @@
 
     // The wheel: one segment for each room, filling as you complete it.
     function wheel(rows) {
-        let svg = '<svg viewBox="0 0 400 400" role="group" aria-label="Your progress in each room of the Sanctum">';
+        let svg = '<svg viewBox="-80 -4 560 408" role="group" aria-label="Your progress in each room of the Sanctum">';
         let sum = 0;
         rows.forEach(function (row, i) {
             const ratio = Math.min(1, row[1] / row[2]);
             sum += ratio;
             const a0 = i * 45 + 3;
             const mid = ((a0 + a0 + 39) / 2 - 90) * Math.PI / 180;
-            const tx = (200 + 183 * Math.cos(mid)).toFixed(1);
-            const ty = (200 + 183 * Math.sin(mid) + 4).toFixed(1);
+            // Labels on the sides start or end just outside the ring, so they never sit on top of it.
+            const side = Math.cos(mid) > 0.6 ? "start" : Math.cos(mid) < -0.6 ? "end" : "middle";
+            const reach = side === "middle" ? 183 : 172;
+            const tx = (200 + reach * Math.cos(mid)).toFixed(1);
+            const ty = (200 + reach * Math.sin(mid) + 4).toFixed(1);
             svg += '<g class="sx-seg" data-i="' + i + '" tabindex="0" role="button" aria-label="' + row[0] + ": " + row[1] + " of " + row[2] + '. Open this room.">' +
                 "<title>" + row[0] + ": " + row[1] + " of " + row[2] + "</title>" +
                 '<path class="sx-seg-track" d="' + arc(146, a0, a0 + 39) + '"/>' +
                 (ratio > 0 ? '<path class="sx-seg-fill' + (ratio >= 1 ? " is-full" : "") + '" d="' + arc(146, a0, a0 + 39 * ratio) + '"/>' : "") +
                 '<path class="sx-seg-hit" d="' + arc(146, a0, a0 + 39) + '"/>' +
-                '<text x="' + tx + '" y="' + ty + '" text-anchor="middle">' + row[0] + "</text></g>";
+                '<text x="' + tx + '" y="' + ty + '" text-anchor="' + side + '">' + row[0] + "</text></g>";
         });
         const percent = Math.round(sum / rows.length * 100);
         svg += '<text class="sx-wheel-pct" x="200" y="210" text-anchor="middle">' + percent + '%</text><text class="sx-wheel-sub" x="200" y="236" text-anchor="middle">of the Sanctum</text></svg>';
