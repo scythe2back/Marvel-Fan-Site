@@ -187,6 +187,11 @@
                         if (list.indexOf(rune.id) === -1) {
                             list.push(rune.id);
                             save("marvel-runes", list);
+                            const log = load("marvel-sanctum-journal", []);
+                            if (!log.some(function (row) { return row.k === "rune-" + rune.id; })) {
+                                log.push({ k: "rune-" + rune.id, t: Date.now(), x: "Found a rune of the Vishanti (" + list.length + " of " + RUNES.length + ")" });
+                                save("marvel-sanctum-journal", log);
+                            }
                         }
                         fresh.classList.add("is-found");
                         if (window.Burst) {
