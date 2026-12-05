@@ -6,10 +6,8 @@
     <script>
         (function () {
             var home = location.hostname.endsWith(".github.io") ? "/Marvel-Fan-Site/" : "/";
-            // The home page used to live at this address.
-            if (location.pathname.endsWith("/liberato_ex1.html")) {
-                location.replace(home);
-            }
+            // Any address that does not exist goes to the home page.
+            location.replace(home);
             document.write('<base href="' + home + '">');
         })();
     </script>
